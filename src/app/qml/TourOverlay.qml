@@ -339,6 +339,14 @@ Item {
         tour.stop(false)
     }
 
+    function skipAll() {
+        if (!tour.running)
+            return
+        if (tour.settings !== null && typeof tour.settings.skipAllTours === "function")
+            tour.settings.skipAllTours()
+        tour.stop(false)
+    }
+
     function restart() {
         if (tour.steps.length === 0)
             return
@@ -931,62 +939,98 @@ Item {
                 id: footer
 
                 width: parent.width
-                height: Theme.space.md + Math.max(dots.height, buttons.height)
+                height: Theme.space.md + primaryFooter.height + Theme.space.xs + skipActions.height
 
-                StepDots {
-                    id: dots
+                Item {
+                    id: primaryFooter
 
-                    objectName: "dots"
                     anchors.left: parent.left
-                    anchors.bottom: parent.bottom
-                    height: buttons.height
-                    visible: implicitWidth + buttons.implicitWidth + Theme.space.md <= parent.width
+                    anchors.right: parent.right
+                    anchors.top: parent.top
+                    anchors.topMargin: Theme.space.md
+                    height: Math.max(dots.height, buttons.height)
+
+                    StepDots {
+                        id: dots
+
+                        objectName: "dots"
+                        anchors.left: parent.left
+                        anchors.verticalCenter: parent.verticalCenter
+                        height: buttons.height
+                        visible: implicitWidth + buttons.implicitWidth + Theme.space.md <= parent.width
+                    }
+
+                    Row {
+                        id: buttons
+
+                        anchors.right: parent.right
+                        anchors.verticalCenter: parent.verticalCenter
+                        spacing: Theme.space.xs
+
+                        Button {
+                            objectName: "previous"
+                            visible: tour.step > 0
+                            tiny: true
+                            tone: "ghost"
+                            focusPolicy: Qt.TabFocus
+                            text: qsTr("Back")
+                            onClicked: tour.previous()
+                        }
+
+                        Button {
+                            objectName: "later"
+                            visible: tour.wholeApp || !tour.last
+                            tiny: true
+                            tone: "ghost"
+                            focusPolicy: Qt.TabFocus
+                            text: qsTr("Later")
+                            onClicked: tour.wholeApp ? tour.later() : tour.cancel()
+                        }
+
+                        Button {
+                            objectName: "skipStep"
+                            visible: tour.waitingForClick
+                            tiny: true
+                            focusPolicy: Qt.TabFocus
+                            text: qsTr("Skip this step")
+                            onClicked: tour.forward()
+                        }
+
+                        Button {
+                            objectName: "next"
+                            visible: !tour.waitingForClick
+                            tiny: true
+                            tone: "primary"
+                            focusPolicy: Qt.TabFocus
+                            text: tour.nextText !== "" ? tour.nextText : tour.last ? qsTr("Done") : qsTr("Next")
+                            onClicked: tour.forward()
+                        }
+                    }
                 }
 
                 Row {
-                    id: buttons
+                    id: skipActions
 
                     anchors.right: parent.right
                     anchors.bottom: parent.bottom
                     spacing: Theme.space.xs
 
                     Button {
-                        objectName: "previous"
-                        visible: tour.step > 0
+                        objectName: "skip"
                         tiny: true
                         tone: "ghost"
                         focusPolicy: Qt.TabFocus
-                        text: qsTr("Back")
-                        onClicked: tour.previous()
+                        text: qsTr("Skip")
+                        onClicked: tour.skip()
                     }
 
                     Button {
-                        objectName: "later"
-                        visible: tour.wholeApp || !tour.last
+                        objectName: "skipAll"
                         tiny: true
                         tone: "ghost"
                         focusPolicy: Qt.TabFocus
-                        text: qsTr("Later")
-                        onClicked: tour.wholeApp ? tour.later() : tour.cancel()
-                    }
-
-                    Button {
-                        objectName: "skipStep"
-                        visible: tour.waitingForClick
-                        tiny: true
-                        focusPolicy: Qt.TabFocus
-                        text: qsTr("Skip this step")
-                        onClicked: tour.forward()
-                    }
-
-                    Button {
-                        objectName: "next"
-                        visible: !tour.waitingForClick
-                        tiny: true
-                        tone: "primary"
-                        focusPolicy: Qt.TabFocus
-                        text: tour.nextText !== "" ? tour.nextText : tour.last ? qsTr("Done") : qsTr("Next")
-                        onClicked: tour.forward()
+                        text: qsTr("Skip all")
+                        onClicked: tour.skipAll()
                     }
                 }
             }

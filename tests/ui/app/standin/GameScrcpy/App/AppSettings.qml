@@ -98,15 +98,16 @@ QtObject {
     }
 
     property var seenTours: []
+    property bool toursSkipped: false
 
     signal toursChanged()
 
     function tourSeen(key) {
-        return seenTours.indexOf(key) >= 0
+        return toursSkipped || seenTours.indexOf(key) >= 0
     }
 
     function tourChapterSeen(tour, chapter) {
-        return tourSeen(tour) || seenTours.indexOf(tour + "/" + chapter) >= 0
+        return toursSkipped || tourSeen(tour) || seenTours.indexOf(tour + "/" + chapter) >= 0
     }
 
     function markTourChapterSeen(tour, chapter) {
@@ -135,6 +136,12 @@ QtObject {
     function resetWelcomeTour() {
         welcomePostponed = 0
         welcomeTourDue = true
+    }
+
+    function skipAllTours() {
+        toursSkipped = true
+        welcomeTourDue = false
+        toursChanged()
     }
 
     function markSetupGuideShown() {

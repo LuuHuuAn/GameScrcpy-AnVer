@@ -13,6 +13,7 @@ Item {
         id: store
 
         property var seen: []
+        property bool toursSkipped: false
         property bool toursQuiet: false
         property var holding: []
         property var wholeHolding: []
@@ -25,7 +26,7 @@ Item {
         signal toursChanged()
 
         function tourSeen(key) {
-            return store.seen.indexOf(key) >= 0
+            return store.toursSkipped || store.seen.indexOf(key) >= 0
         }
 
         function markTourSeen(key) {
@@ -35,7 +36,7 @@ Item {
         }
 
         function tourChapterSeen(tour, chapter) {
-            return store.tourSeen(tour) || store.seen.indexOf(tour + "/" + chapter) >= 0
+            return store.toursSkipped || store.tourSeen(tour) || store.seen.indexOf(tour + "/" + chapter) >= 0
         }
 
         function markTourChapterSeen(tour, chapter) {
@@ -63,6 +64,12 @@ Item {
             store.postponed += 1
             if (store.postponed >= 2)
                 store.welcomeDue = false
+        }
+
+        function skipAllTours() {
+            store.toursSkipped = true
+            store.welcomeDue = false
+            store.toursChanged()
         }
     }
 
@@ -151,6 +158,7 @@ Item {
             test.placed = 0
             test.placedAtStart = -1
             store.seen = []
+            store.toursSkipped = false
             store.toursQuiet = false
             store.holding = []
             store.wholeHolding = []
@@ -254,12 +262,53 @@ Item {
 
         function test_laterEndsAPageTourWithoutRememberingIt() {
             overlay.start()
-            compare(findChild(overlay, "skip"), null)
+            const skip = findChild(overlay, "skip")
+            const skipAll = findChild(overlay, "skipAll")
+            verify(skip !== null && skip.visible)
+            verify(skipAll !== null && skipAll.visible)
             const later = findChild(overlay, "later")
             verify(later.visible)
             mouseClick(later)
             compare(overlay.running, false)
             compare(store.seen, [])
+            compare(store.toursSkipped, false)
+        }
+
+        function test_skipButtonEndsATourAndRemembersIt() {
+            overlay.start()
+            const skip = findChild(overlay, "skip")
+            verify(skip !== null && skip.visible)
+            waitForItemPolished(skip.parent)
+            mouseClick(skip)
+            compare(overlay.running, false)
+            compare(store.seen, ["devices"])
+            compare(store.toursSkipped, false)
+            overlay.startWhen = false
+            overlay.startWhen = true
+            wait(20)
+            compare(overlay.running, false)
+        }
+
+        function test_skipAllButtonMarksAllToursSkipped() {
+            overlay.wholeApp = true
+            overlay.tourKey = "welcome"
+            overlay.steps = [{ target: spot, text: "Welcome", chapter: "One" }]
+            overlay.start()
+            const skipAll = findChild(overlay, "skipAll")
+            verify(skipAll !== null && skipAll.visible)
+            waitForItemPolished(skipAll.parent)
+            mouseClick(skipAll)
+            compare(overlay.running, false)
+            compare(store.toursSkipped, true)
+            compare(store.welcomeDue, false)
+            verify(store.tourSeen("devices"))
+            verify(store.tourSeen("keymap"))
+            overlay.wholeApp = false
+            overlay.tourKey = "keymap"
+            overlay.startWhen = false
+            overlay.startWhen = true
+            wait(20)
+            compare(overlay.running, false)
         }
 
         function test_escapeSkipsTheTour() {

@@ -954,6 +954,49 @@ TEST_CASE("R11: seeing the whole-app tour is remembered, and seeing it again is 
     }
 }
 
+TEST_CASE("skipAllTours marks all built-in and extension tours seen and persists across restarts")
+{
+    const TemporaryDirectory directory;
+    {
+        int tours = 0;
+        int due = 0;
+        AppSettings settings(directory.path());
+        count(settings, &AppSettings::toursChanged, tours);
+        count(settings, &AppSettings::welcomeTourChanged, due);
+
+        settings.skipAllTours();
+        CHECK(settings.tourSeen(QStringLiteral("welcome")));
+        CHECK(settings.tourSeen(QStringLiteral("devices")));
+        CHECK(settings.tourSeen(QStringLiteral("keymap")));
+        CHECK(settings.tourSeen(QStringLiteral("ext/sample/intro")));
+        CHECK(settings.tourChapterSeen(QStringLiteral("welcome"), QStringLiteral("Keys")));
+        CHECK_FALSE(settings.welcomeTourDue());
+        CHECK(tours == 1);
+        CHECK(due == 1);
+
+        settings.skipAllTours();
+        CHECK(tours == 1);
+        CHECK(due == 1);
+    }
+    {
+        AppSettings settings(directory.path());
+        CHECK(settings.tourSeen(QStringLiteral("welcome")));
+        CHECK(settings.tourSeen(QStringLiteral("devices")));
+        CHECK(settings.tourSeen(QStringLiteral("ext/sample/intro")));
+        CHECK_FALSE(settings.welcomeTourDue());
+
+        settings.resetTour(QStringLiteral("devices"));
+        CHECK_FALSE(settings.tourSeen(QStringLiteral("devices")));
+        CHECK(settings.tourSeen(QStringLiteral("keymap")));
+        CHECK(settings.tourSeen(QStringLiteral("welcome")));
+
+        settings.resetTours();
+        CHECK(settings.welcomeTourDue());
+        CHECK_FALSE(settings.tourSeen(QStringLiteral("welcome")));
+        CHECK_FALSE(settings.tourSeen(QStringLiteral("keymap")));
+    }
+}
+
 TEST_CASE("R11: a running whole-app tour is known so that page tours wait for it, and that is not saved")
 {
     const TemporaryDirectory directory;

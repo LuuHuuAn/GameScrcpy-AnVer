@@ -24,6 +24,7 @@
 #include <QWindow>
 
 #include <algorithm>
+#include <array>
 #include <chrono>
 #include <functional>
 #include <optional>
@@ -39,6 +40,27 @@ namespace {
 
 constexpr std::chrono::milliseconds kSettle{300};
 constexpr std::string_view kWelcomeTourKey = "welcome";
+constexpr std::array<std::string_view, 10> kBuiltinTourKeys{
+    "welcome", "devices", "profiles", "tasks", "extensions", "settings", "assistant", "mirror", "keymap", "logic",
+};
+
+void expandSkippedToursExcept(settings::Hints& hints, const std::string& keepOpen)
+{
+    hints.toursSkipped = false;
+    for (const std::string_view key : kBuiltinTourKeys) {
+        const std::string text(key);
+        if (text == keepOpen) {
+            continue;
+        }
+        if (hints.tours.size() >= settings::Hints::kMaxTours) {
+            break;
+        }
+        if (std::ranges::find(hints.tours, text) == hints.tours.end()) {
+            hints.tours.push_back(text);
+        }
+    }
+    std::erase(hints.tours, keepOpen);
+}
 
 QString chapterKey(const QString& tour, const QString& chapter)
 {
@@ -1122,9 +1144,12 @@ bool AppSettings::tourSeen(const QString& key) const
     if (!usableTourKey(key)) {
         return false;
     }
-    const std::vector<std::string>& tours = m_file.document().hints.tours;
+    const settings::Hints& hints = m_file.document().hints;
+    if (hints.toursSkipped) {
+        return true;
+    }
     const std::string text = key.toStdString();
-    return std::ranges::find(tours, text) != tours.end();
+    return std::ranges::find(hints.tours, text) != hints.tours.end();
 }
 
 bool AppSettings::tourChapterSeen(const QString& tour, const QString& chapter) const
@@ -1132,11 +1157,14 @@ bool AppSettings::tourChapterSeen(const QString& tour, const QString& chapter) c
     if (!usableTourKey(tour) || chapter.isEmpty() || chapter.contains(u'/')) {
         return false;
     }
-    const std::vector<std::string>& tours = m_file.document().hints.tours;
-    if (std::ranges::find(tours, tour.toStdString()) != tours.end()) {
+    const settings::Hints& hints = m_file.document().hints;
+    if (hints.toursSkipped) {
         return true;
     }
-    return std::ranges::find(tours, chapterKey(tour, chapter).toStdString()) != tours.end();
+    if (std::ranges::find(hints.tours, tour.toStdString()) != hints.tours.end()) {
+        return true;
+    }
+    return std::ranges::find(hints.tours, chapterKey(tour, chapter).toStdString()) != hints.tours.end();
 }
 
 void AppSettings::markTourChapterSeen(const QString& tour, const QString& chapter)
@@ -1163,7 +1191,7 @@ void AppSettings::markTourChapterSeen(const QString& tour, const QString& chapte
 
 void AppSettings::markTourChaptersSeen(const QString& tour)
 {
-    if (!usableTourKey(tour)) {
+    if (!usableTourKey(tour) || m_file.document().hints.toursSkipped) {
         return;
     }
     settings::Settings next = m_file.document();
@@ -1234,13 +1262,24 @@ void AppSettings::resetTour(const QString& key)
         return;
     }
     const std::string text = key.toStdString();
+    const settings::Hints& current = m_file.document().hints;
+    if (current.toursSkipped) {
+        settings::Settings next = m_file.document();
+        expandSkippedToursExcept(next.hints, text);
+        m_file.update(next);
+        emit toursChanged();
+        if (text == kWelcomeTourKey) {
+            emit welcomeTourChanged();
+        }
+        return;
+    }
     std::vector<std::string> kept;
-    for (const std::string& entry : m_file.document().hints.tours) {
+    for (const std::string& entry : current.tours) {
         if (entry != text) {
             kept.push_back(entry);
         }
     }
-    if (kept.size() == m_file.document().hints.tours.size()) {
+    if (kept.size() == current.tours.size()) {
         return;
     }
     settings::Settings next = m_file.document();
@@ -1251,15 +1290,32 @@ void AppSettings::resetTour(const QString& key)
 
 void AppSettings::resetTours()
 {
-    if (m_file.document().hints.tours.empty() && m_file.document().hints.welcomeLater == 0) {
+    const settings::Hints& hints = m_file.document().hints;
+    if (hints.tours.empty() && hints.welcomeLater == 0 && !hints.toursSkipped) {
         return;
     }
     settings::Settings next = m_file.document();
     next.hints.tours.clear();
     next.hints.welcomeLater = 0;
+    next.hints.toursSkipped = false;
     m_file.update(next);
     emit toursChanged();
     emit welcomeTourChanged();
+}
+
+void AppSettings::skipAllTours()
+{
+    if (m_file.document().hints.toursSkipped) {
+        return;
+    }
+    const bool wasDue = welcomeTourDue();
+    settings::Settings next = m_file.document();
+    next.hints.toursSkipped = true;
+    m_file.update(next);
+    emit toursChanged();
+    if (wasDue != welcomeTourDue()) {
+        emit welcomeTourChanged();
+    }
 }
 
 void AppSettings::setToursQuiet(bool quiet)
@@ -1323,13 +1379,18 @@ void AppSettings::postponeWelcomeTour()
 
 void AppSettings::resetWelcomeTour()
 {
+    const settings::Hints& hints = m_file.document().hints;
     const bool seen = tourSeen(QString::fromLatin1(kWelcomeTourKey));
-    if (!seen && m_file.document().hints.welcomeLater == 0) {
+    if (!seen && hints.welcomeLater == 0) {
         return;
     }
     settings::Settings next = m_file.document();
+    if (hints.toursSkipped) {
+        expandSkippedToursExcept(next.hints, std::string(kWelcomeTourKey));
+    } else {
+        std::erase(next.hints.tours, std::string(kWelcomeTourKey));
+    }
     next.hints.welcomeLater = 0;
-    std::erase(next.hints.tours, std::string(kWelcomeTourKey));
     m_file.update(next);
     emit toursChanged();
     emit welcomeTourChanged();

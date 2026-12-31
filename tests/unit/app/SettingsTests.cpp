@@ -1398,6 +1398,19 @@ TEST_CASE("ADR-0110: the guided tours already finished or skipped are kept in th
     const Loaded<Settings> capped = load<Settings>(save(many));
     CHECK(capped.document.hints.tours.size() == Hints::kMaxTours);
     CHECK(reports(capped, Problem::OutOfRange, "$.hints.tours[" + std::to_string(Hints::kMaxTours) + "]"));
+
+    CHECK_FALSE(Settings{}.hints.toursSkipped);
+    Settings skipped;
+    skipped.hints.toursSkipped = true;
+    const Loaded<Settings> loadedSkipped = load<Settings>(save(skipped));
+    CHECK(loadedSkipped.diagnostics.empty());
+    CHECK(loadedSkipped.document.hints.toursSkipped);
+    CHECK(loadedSkipped.document == skipped);
+    const Loaded<Settings> wrongSkipped = load<Settings>(
+        R"({"format": "gamescrcpy.settings", "version": 1, "hints": {"toursSkipped": "yes"}})");
+    CHECK(wrongSkipped.usable);
+    CHECK_FALSE(wrongSkipped.document.hints.toursSkipped);
+    CHECK(reports(wrongSkipped, Problem::WrongType, "$.hints.toursSkipped"));
 }
 
 TEST_CASE("bytes that are no UTF-8 do not stop the settings from being written")

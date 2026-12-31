@@ -30926,6 +30926,14 @@
         <translation>跳过此步</translation>
     </message>
     <message>
+        <source>Skip</source>
+        <translation>跳过</translation>
+    </message>
+    <message>
+        <source>Skip all</source>
+        <translation>全部跳过</translation>
+    </message>
+    <message>
         <source>Tours</source>
         <translation>导览</translation>
     </message>

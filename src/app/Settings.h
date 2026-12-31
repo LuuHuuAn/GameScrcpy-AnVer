@@ -1051,6 +1051,7 @@ struct Hints {
 
     bool mirrorToolbar = false;
     bool setupGuide = false;
+    bool toursSkipped = false;
     std::int32_t disclaimer = 0;
     std::string disclaimerVersion;
     std::string crashNotice;
@@ -1064,6 +1065,7 @@ struct Hints {
     {
         v.boolean("mirrorToolbar", m.mirrorToolbar);
         v.boolean("setupGuide", m.setupGuide);
+        v.boolean("toursSkipped", m.toursSkipped);
         v.integer("disclaimer", m.disclaimer, 0, 1);
         v.text("disclaimerVersion", m.disclaimerVersion, kMaxDisclaimerVersionLength);
         v.text("crashNotice", m.crashNotice, kMaxCrashLength);

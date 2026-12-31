@@ -164,6 +164,7 @@ public:
     Q_INVOKABLE void markTourSeen(const QString& key);
     Q_INVOKABLE void resetTour(const QString& key);
     Q_INVOKABLE void resetTours();
+    Q_INVOKABLE void skipAllTours();
     [[nodiscard]] bool toursQuiet() const noexcept { return m_toursQuiet; }
     void setToursQuiet(bool quiet);
     [[nodiscard]] bool toursRunning() const noexcept { return !m_toursHolding.empty(); }

@@ -16,4 +16,8 @@ QtObject {
     function resetWelcomeTour() {
         welcomeTourDue = true
     }
+
+    function skipAllTours() {
+        welcomeTourDue = false
+    }
 }
