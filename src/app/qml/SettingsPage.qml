@@ -913,16 +913,91 @@ Item {
                                 : ""
                     }
                     NumberSetting {
+                        id: independentWidth
+
                         objectName: "independentDisplayWidth"
                         path: "independentDisplay.width"
                         unit: "px"
                         shown: independentSize.value === "custom"
                     }
                     NumberSetting {
+                        id: independentHeight
+
                         objectName: "independentDisplayHeight"
                         path: "independentDisplay.height"
                         unit: "px"
                         shown: independentSize.value === "custom"
+                    }
+                    SettingsRow {
+                        id: resolutionPresets
+
+                        readonly property int currentW: Number(independentWidth.value ?? 1920)
+                        readonly property int currentH: Number(independentHeight.value ?? 1080)
+
+                        function applyPreset(w: int, h: int) {
+                            const next = {
+                                "independentDisplay.size": "custom",
+                                "independentDisplay.width": w,
+                                "independentDisplay.height": h
+                            }
+                            if (SettingsCatalog.device !== "")
+                                AppSettings.setDeviceValues(SettingsCatalog.device, next)
+                            else
+                                AppSettings.setValues(next)
+                        }
+
+                        objectName: "independentResolutionPresets"
+                        width: parent ? parent.width : implicitWidth
+                        visible: (!SettingsCatalog.searching
+                                  || ["independentDisplay.size", "independentDisplay.width",
+                                      "independentDisplay.height"].some(path => SettingsCatalog.hits[path] === true))
+                                 && (SettingsCatalog.device === "" || (independentSize.entry?.perDevice ?? false))
+                        title: qsTr("Quick presets")
+                        description: qsTr("Choose a PC resolution manually or adjust Width and Height above.")
+                        below: Flow {
+                            width: parent ? parent.width : implicitWidth
+                            spacing: Theme.space.xs
+
+                            Repeater {
+                                model: [
+                                    { w: 1280, h: 720, label: "1280×720" },
+                                    { w: 1600, h: 900, label: "1600×900" },
+                                    { w: 1920, h: 1080, label: "1920×1080" },
+                                    { w: 2560, h: 1440, label: "2560×1440" }
+                                ]
+
+                                delegate: Button {
+                                    required property var modelData
+
+                                    objectName: "independentPreset"
+                                    tiny: true
+                                    selected: independentSize.value === "custom"
+                                              && resolutionPresets.currentW === Number(modelData.w)
+                                              && resolutionPresets.currentH === Number(modelData.h)
+                                    text: String(modelData.label)
+                                    onClicked: resolutionPresets.applyPreset(Number(modelData.w),
+                                                                             Number(modelData.h))
+                                }
+                            }
+                        }
+
+                        Button {
+                            objectName: "independentPresetSwap"
+                            tiny: true
+                            iconName: "rotate-cw"
+                            text: qsTr("Swap")
+                            enabled: resolutionPresets.currentW > 0 && resolutionPresets.currentH > 0
+                            onClicked: resolutionPresets.applyPreset(resolutionPresets.currentH,
+                                                                     resolutionPresets.currentW)
+                        }
+                    }
+                    SwitchSetting {
+                        objectName: "independentDisplayRememberSize"
+                        path: "independentDisplay.rememberSize"
+                    }
+                    SwitchSetting {
+                        objectName: "independentDisplayFullScreen"
+                        path: "independentDisplay.fullScreen"
                     }
                     SliderSetting {
                         path: "independentDisplay.density"
@@ -1019,6 +1094,10 @@ Item {
                     SwitchSetting {
                         objectName: "phoneStatusSwitch"
                         path: "display.phoneStatus"
+                    }
+                    SwitchSetting {
+                        objectName: "deviceStatsSwitch"
+                        path: "display.deviceStats"
                     }
                     SwitchSetting {
                         objectName: "statsDedupeSwitch"

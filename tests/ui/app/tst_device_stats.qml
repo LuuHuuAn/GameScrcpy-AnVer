@@ -90,6 +90,9 @@ Item {
 
         function test_R12_rendersAsSingleHorizontalTopCapsuleAndDeduplicatesOverlaps() {
             compare(test.drawer.height, Theme.size.statsCapsuleHeight)
+            compare(metricKeys(), ["fps", "battery", "latency", "temp", "cpu", "ram"])
+
+            AppSettings.setValue("display.statsOrder", "fps latency cpu cpuFreq temp battery ram bitrate refresh net")
             const keys = metricKeys()
             verify(keys.includes("fps"))
             verify(keys.includes("cpu"))
@@ -130,26 +133,27 @@ Item {
             const rows = collect(popup.contentItem, "statsOrderRow", [])
             compare(rows.length, 10)
             compare(rows[0].metricKey, "fps")
-            compare(rows[1].metricKey, "latency")
+            compare(rows[1].metricKey, "battery")
 
             const upBtn = findChild(rows[1], "statsOrderUpButton")
             verify(upBtn !== null)
             mouseClick(upBtn)
-            tryCompare(test.drawer, "rawOrder", "latency fps cpu cpuFreq temp battery ram bitrate refresh net")
-            compare(metricKeys()[0], "latency")
+            tryCompare(test.drawer, "rawOrder", "battery fps latency temp cpu ram -bitrate -refresh -net -cpuFreq")
+            compare(metricKeys()[0], "battery")
             compare(metricKeys()[1], "fps")
 
             const toggle = findChild(rows[0], "statsOrderToggle")
             verify(toggle !== null)
             mouseClick(toggle)
-            verify(!metricKeys().includes("latency"))
+            verify(!metricKeys().includes("battery"))
 
             const resetBtn = findChild(popup.contentItem, "statsOrderResetButton")
             verify(resetBtn !== null)
             mouseClick(resetBtn)
             compare(test.drawer.rawOrder, "")
-            verify(metricKeys().includes("latency"))
+            verify(metricKeys().includes("battery"))
             compare(metricKeys()[0], "fps")
+            compare(metricKeys()[1], "battery")
         }
 
         function test_R12_statusCapsuleHideRatesSuppressesDuplicateFpsAndLatency() {

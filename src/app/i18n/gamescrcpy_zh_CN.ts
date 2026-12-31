@@ -27759,6 +27759,42 @@
         <translation>独立显示器 密度 dpi 缩放</translation>
     </message>
     <message>
+        <source>Remember last resolution</source>
+        <translation>记住上次分辨率</translation>
+    </message>
+    <message>
+        <source>Saves the size chosen from the game window for the next time you open an app on this computer.</source>
+        <translation>保存你在游戏窗口中选择的大小，供下次在电脑上打开应用时自动使用。</translation>
+    </message>
+    <message>
+        <source>independent display remember resolution last size width height save</source>
+        <translation>独立显示器 记住 分辨率 上次 大小 宽度 高度 保存</translation>
+    </message>
+    <message>
+        <source>Start in full screen</source>
+        <translation>默认全屏启动</translation>
+    </message>
+    <message>
+        <source>Opens independent app displays in borderless full screen (F11).</source>
+        <translation>以无边框全屏模式 (F11) 打开独立应用显示窗口。</translation>
+    </message>
+    <message>
+        <source>independent display full screen borderless f11 game launch</source>
+        <translation>独立显示器 全屏 无边框 f11 游戏 启动</translation>
+    </message>
+    <message>
+        <source>Device stats</source>
+        <translation>设备状态统计</translation>
+    </message>
+    <message>
+        <source>Live frame rate, battery, latency, temperature and resource figures at the top of the window.</source>
+        <translation>在窗口顶部实时显示帧率、电量、延迟、温度及资源占用等数据。</translation>
+    </message>
+    <message>
+        <source>device stats telemetry fps battery latency temperature cpu ram capsule</source>
+        <translation>设备状态 统计 遥测 帧率 电量 延迟 温度 cpu 内存 胶囊</translation>
+    </message>
+    <message>
         <source>Low-latency mode</source>
         <translation>低延迟模式</translation>
     </message>
@@ -28631,6 +28667,18 @@
     <message>
         <source>Shortcut only</source>
         <translation>仅快捷键</translation>
+    </message>
+    <message>
+        <source>Quick presets</source>
+        <translation>快捷分辨率</translation>
+    </message>
+    <message>
+        <source>Choose a PC resolution manually or adjust Width and Height above.</source>
+        <translation>手动选择电脑端常用分辨率，或在上方自定义宽度和高度。</translation>
+    </message>
+    <message>
+        <source>Swap</source>
+        <translation>互换宽高</translation>
     </message>
     <message>
         <source>Automatic</source>

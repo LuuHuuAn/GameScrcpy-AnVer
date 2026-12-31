@@ -597,7 +597,7 @@ TEST_CASE("the catalog lists the settings the settings page shows, with their fa
     CHECK(capsule->facets.scope == Scope::Global);
     CHECK(capsule->facets.live);
     CHECK(capsule->choices == std::vector<std::string_view>{"auto", "always", "hidden"});
-    CHECK(capsule->defaultValue == Value(std::string("auto")));
+    CHECK(capsule->defaultValue == Value(std::string("hidden")));
     CHECK(findSetting("display.showStatus") == nullptr);
 
     const Entry* toolbar = findSetting("display.toolbar");
@@ -607,7 +607,27 @@ TEST_CASE("the catalog lists the settings the settings page shows, with their fa
     CHECK(toolbar->facets.scope == Scope::Global);
     CHECK(toolbar->facets.live);
     CHECK(toolbar->choices == std::vector<std::string_view>{"dwell", "pinned", "shortcut"});
-    CHECK(toolbar->defaultValue == Value(std::string("pinned")));
+    CHECK(toolbar->defaultValue == Value(std::string("dwell")));
+
+    const Entry* deviceStats = findSetting("display.deviceStats");
+    REQUIRE(deviceStats != nullptr);
+    CHECK(deviceStats->kind == Kind::Boolean);
+    CHECK(deviceStats->page == Page::Video);
+    CHECK(deviceStats->facets.scope == Scope::Global);
+    CHECK(deviceStats->facets.live);
+    CHECK(deviceStats->defaultValue == Value(true));
+
+    const Entry* rememberSize = findSetting("independentDisplay.rememberSize");
+    REQUIRE(rememberSize != nullptr);
+    CHECK(rememberSize->kind == Kind::Boolean);
+    CHECK(rememberSize->facets.scope == Scope::Device);
+    CHECK(rememberSize->defaultValue == Value(true));
+
+    const Entry* appFullScreen = findSetting("independentDisplay.fullScreen");
+    REQUIRE(appFullScreen != nullptr);
+    CHECK(appFullScreen->kind == Kind::Boolean);
+    CHECK(appFullScreen->facets.scope == Scope::Device);
+    CHECK(appFullScreen->defaultValue == Value(true));
 
     const Entry* statsOrder = findSetting("display.statsOrder");
     REQUIRE(statsOrder != nullptr);
@@ -1189,19 +1209,19 @@ TEST_CASE("R11: a phone keeps the USB serial it was first seen on, so its identi
     CHECK(save(Devices{}).find("usbSerial") == std::string::npos);
 }
 
-TEST_CASE("the status capsule is automatic until changed, which survives a save and a load (UI-007)")
+TEST_CASE("the status capsule is hidden until changed, which survives a save and a load (UI-007)")
 {
-    CHECK(Settings{}.display.statusCapsule == StatusCapsule::Auto);
+    CHECK(Settings{}.display.statusCapsule == StatusCapsule::Hidden);
     CHECK(save(Settings{}).find("statusCapsule") == std::string::npos);
 
     Settings settings;
-    REQUIRE(assign(settings, "display.statusCapsule", Value(std::string("hidden"))));
+    REQUIRE(assign(settings, "display.statusCapsule", Value(std::string("always"))));
     const std::string json = save(settings);
-    CHECK(json.find("\"statusCapsule\": \"hidden\"") != std::string::npos);
+    CHECK(json.find("\"statusCapsule\": \"always\"") != std::string::npos);
     const Loaded<Settings> loaded = load<Settings>(json);
     CHECK(loaded.diagnostics.empty());
-    CHECK(loaded.document.display.statusCapsule == StatusCapsule::Hidden);
-    CHECK(valueOf(loaded.document, "display.statusCapsule") == Value(std::string("hidden")));
+    CHECK(loaded.document.display.statusCapsule == StatusCapsule::Always);
+    CHECK(valueOf(loaded.document, "display.statusCapsule") == Value(std::string("always")));
     CHECK(loaded.document == settings);
 
     Settings unchanged;

@@ -26,10 +26,12 @@ constexpr int kTallHeight = 2712;
 
 }
 
-TEST_CASE("R10: an independent display follows the phone unless another size is chosen")
+TEST_CASE("R10: an independent display defaults to 1920x1080 custom size and follows the phone when set to Same")
 {
-    CHECK(independentDisplaySize({}, kTallWidth, kTallHeight) == AppDisplaySize{0, 0, 0});
-    CHECK(independentDisplaySize({}, 0, 0) == AppDisplaySize{0, 0, 0});
+    CHECK(independentDisplaySize({}, kTallWidth, kTallHeight) == AppDisplaySize{1920, 1080, 0});
+    CHECK(independentDisplaySize({}, 0, 0) == AppDisplaySize{1920, 1080, 0});
+    CHECK(independentDisplaySize(preset(AppDisplayPreset::Same), kTallWidth, kTallHeight) == AppDisplaySize{0, 0, 0});
+    CHECK(independentDisplaySize(preset(AppDisplayPreset::Same), 0, 0) == AppDisplaySize{0, 0, 0});
     CHECK(independentDisplaySize(preset(AppDisplayPreset::Same), 720, 1640) == AppDisplaySize{0, 0, 0});
 }
 

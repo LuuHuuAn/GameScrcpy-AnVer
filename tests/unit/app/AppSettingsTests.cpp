@@ -343,7 +343,11 @@ TEST_CASE("R10: an independent display set to the computer screen's shape is kep
     const QString size = QStringLiteral("independentDisplay.size");
     {
         AppSettings settings(directory.path());
-        CHECK(settings.values().value(size).toString() == QStringLiteral("same"));
+        CHECK(settings.values().value(size).toString() == QStringLiteral("custom"));
+        CHECK(settings.values().value(QStringLiteral("independentDisplay.width")).toInt() == 1920);
+        CHECK(settings.values().value(QStringLiteral("independentDisplay.height")).toInt() == 1080);
+        CHECK(settings.values().value(QStringLiteral("independentDisplay.rememberSize")).toBool());
+        CHECK(settings.values().value(QStringLiteral("independentDisplay.fullScreen")).toBool());
         CHECK(settings.setValue(size, QStringLiteral("screen")));
         CHECK(settings.values().value(size).toString() == QStringLiteral("screen"));
         CHECK_FALSE(settings.setValue(size, QStringLiteral("monitor")));
@@ -387,26 +391,26 @@ TEST_CASE("R10: each file dialog purpose keeps its own last folder and that is n
     }
 }
 
-TEST_CASE("the status capsule is automatic by default, changed for every device at once, and stays changed (UI-007)")
+TEST_CASE("the status capsule is hidden by default, changed for every device at once, and stays changed (UI-007)")
 {
     const TemporaryDirectory directory;
     {
         int values = 0;
         AppSettings settings(directory.path());
         count(settings, &AppSettings::valuesChanged, values);
-        CHECK(settings.values().value(kStatusCapsule).toString() == QStringLiteral("auto"));
-        CHECK(settings.effective({}).display.statusCapsule == StatusCapsule::Auto);
+        CHECK(settings.values().value(kStatusCapsule).toString() == QStringLiteral("hidden"));
+        CHECK(settings.effective({}).display.statusCapsule == StatusCapsule::Hidden);
 
-        CHECK_FALSE(settings.setDeviceValue(kDevice, kStatusCapsule, QStringLiteral("hidden")));
+        CHECK_FALSE(settings.setDeviceValue(kDevice, kStatusCapsule, QStringLiteral("always")));
         CHECK(settings.overrides().isEmpty());
 
-        CHECK(settings.setValue(kStatusCapsule, QStringLiteral("hidden")));
+        CHECK(settings.setValue(kStatusCapsule, QStringLiteral("always")));
         CHECK(values == 1);
-        CHECK(settings.values().value(kStatusCapsule).toString() == QStringLiteral("hidden"));
-        CHECK(settings.effective(kDevice.toStdString()).display.statusCapsule == StatusCapsule::Hidden);
+        CHECK(settings.values().value(kStatusCapsule).toString() == QStringLiteral("always"));
+        CHECK(settings.effective(kDevice.toStdString()).display.statusCapsule == StatusCapsule::Always);
     }
     const AppSettings reloaded(directory.path());
-    CHECK(reloaded.values().value(kStatusCapsule).toString() == QStringLiteral("hidden"));
+    CHECK(reloaded.values().value(kStatusCapsule).toString() == QStringLiteral("always"));
 }
 
 TEST_CASE("the mirror toolbar hint is due until marked shown, and stays shown after a restart (UI-007)")
@@ -1085,8 +1089,9 @@ TEST_CASE("R10: every setting is readable with its default, so the pages do not 
         INFO(entry.path);
         REQUIRE(values.contains(QString::fromStdString(entry.path)));
     }
-    CHECK(values.value(kStatusCapsule).toString() == QStringLiteral("auto"));
-    CHECK(values.value(QStringLiteral("display.toolbar")).toString() == QStringLiteral("pinned"));
+    CHECK(values.value(kStatusCapsule).toString() == QStringLiteral("hidden"));
+    CHECK(values.value(QStringLiteral("display.toolbar")).toString() == QStringLiteral("dwell"));
+    CHECK(values.value(QStringLiteral("display.deviceStats")).toBool());
     CHECK(values.value(QStringLiteral("display.cameraGlow")).toBool());
     CHECK(values.value(QStringLiteral("keymap.hintOpacity")).toInt() == 70);
 }

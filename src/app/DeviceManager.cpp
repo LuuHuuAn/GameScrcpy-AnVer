@@ -1388,7 +1388,11 @@ void DeviceManager::showWindow(const QString& serial)
     }
     if (MirrorWindow* window = row.mirror; window != nullptr) {
         window->setWindowStates(window->windowStates() & ~Qt::WindowMinimized);
-        window->show();
+        if (window->windowStates().testFlag(Qt::WindowFullScreen)) {
+            window->showFullScreen();
+        } else {
+            window->show();
+        }
         window->raise();
         window->requestActivate();
     }
@@ -1479,8 +1483,35 @@ bool DeviceManager::setWindowSize(const QString& serial, int width, int height)
     }
     if (independent) {
         static_cast<void>(row.controller->resizeAppDisplay(applied));
+        rememberAppDisplaySize(row, applied);
     }
     return true;
+}
+
+void DeviceManager::rememberAppDisplaySize(const Row& row, const QSize& applied)
+{
+    if (applied.isEmpty()) {
+        return;
+    }
+    const std::string deviceId = row.deviceId.toStdString();
+    if (!m_settings.effective(deviceId).independentDisplay.rememberSize) {
+        return;
+    }
+    const QVariantMap chosen{
+        {QStringLiteral("independentDisplay.size"), QStringLiteral("custom")},
+        {QStringLiteral("independentDisplay.width"), applied.width()},
+        {QStringLiteral("independentDisplay.height"), applied.height()},
+    };
+    const settings::DeviceSettings own = m_settings.device(deviceId);
+    const bool deviceCustomizesSize =
+        !row.deviceId.isEmpty() &&
+        (own.overrides.contains("independentDisplay.size") || own.overrides.contains("independentDisplay.width") ||
+         own.overrides.contains("independentDisplay.height"));
+    if (deviceCustomizesSize) {
+        static_cast<void>(m_settings.setDeviceValues(row.deviceId, chosen));
+    } else {
+        static_cast<void>(m_settings.setValues(chosen));
+    }
 }
 
 bool DeviceManager::matchScreenSize(const QString& serial)
@@ -4550,7 +4581,10 @@ void DeviceManager::openMirror(Row& row)
         return;
     }
     syncTouchRate(row);
-    const settings::Display display = m_settings.effective(row.deviceId.toStdString()).display;
+    const settings::Settings effective = m_settings.effective(row.deviceId.toStdString());
+    const settings::Display display = effective.display;
+    const bool startFullScreen =
+        row.controller != nullptr && row.controller->showsAppDisplay() && effective.independentDisplay.fullScreen;
     qInfo("mirror window for %s: low-latency mode %s, sharpening %d%%", qUtf8Printable(row.name()),
           display.lowLatency ? "on, presenting without vertical sync" : "off", static_cast<int>(display.sharpness));
     const QString serial = row.serial;
@@ -4559,8 +4593,7 @@ void DeviceManager::openMirror(Row& row)
     row.mirror->setSharpness(display.sharpness / 100.0);
     row.mirror->setTitleBarFixed(display.titleBar == settings::TitleBarMode::Fixed);
     row.mirror->setToolbarMode(display.toolbar);
-    row.mirror->setFollowWindowSize(m_settings.effective(row.deviceId.toStdString()).independentDisplay.size ==
-                                    settings::AppDisplayPreset::Window);
+    row.mirror->setFollowWindowSize(effective.independentDisplay.size == settings::AppDisplayPreset::Window);
     row.filters.clear();
     applyFilters(row);
     if (QQmlEngine* engine = m_engine.data(); engine != nullptr) {
@@ -4754,7 +4787,9 @@ void DeviceManager::openMirror(Row& row)
     if (!row.pictureNotice.isEmpty()) {
         row.mirror->showToast(std::exchange(row.pictureNotice, {}), QStringLiteral("info"));
     }
-    if (!placeInGrid(row)) {
+    if (startFullScreen) {
+        row.mirror->setFullScreen(true);
+    } else if (!placeInGrid(row)) {
         row.mirror->show();
         stepAside(*row.mirror);
     }

@@ -1327,7 +1327,7 @@ void MirrorWindow::setFullScreen(bool on)
     }
     if (on) {
         m_restoreMaximized = windowStates().testFlag(Qt::WindowMaximized);
-        m_normalGeometry = m_restoreMaximized ? QRect() : geometry();
+        m_normalGeometry = (!m_restoreMaximized && m_aspect > 0) ? geometry() : QRect();
         showFullScreen();
     } else if (m_restoreMaximized) {
         showMaximized();

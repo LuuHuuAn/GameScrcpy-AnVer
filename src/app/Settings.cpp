@@ -815,8 +815,8 @@ void migrateStatusCapsule(Json& root)
         return;
     }
     const Json& shown = (*display)["showStatus"];
-    if (shown.is_boolean() && !shown.get<bool>() && !display->contains("statusCapsule")) {
-        (*display)["statusCapsule"] = "hidden";
+    if (shown.is_boolean() && !display->contains("statusCapsule")) {
+        (*display)["statusCapsule"] = shown.get<bool>() ? "auto" : "hidden";
     }
     display->erase("showStatus");
 }

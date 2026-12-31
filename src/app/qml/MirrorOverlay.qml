@@ -69,6 +69,7 @@ Item {
     property var latencyTest: ({})
     property var phoneStatus: ({})
     readonly property bool phoneStatusOn: phoneStatus.on === true
+    readonly property bool deviceStatsWanted: AppSettings.values["display.deviceStats"] !== false
     property bool statsDrawerOpen: false
     property PhoneTelemetry statsTelemetry: null
     property var recording: ({})
@@ -376,8 +377,7 @@ Item {
         { key: "tools", text: qsTr("Keys and tools") },
         { key: "extensions", text: qsTr("Extensions") }
     ]
-    readonly property var defaultWidgets: ["profile", "back", "home", "appSwitch", "screenshot", "record", "volume",
-                                           "cameraLock", "hints"]
+    readonly property var defaultWidgets: ["profile", "back", "home", "screenshot", "record", "volume"]
     readonly property var keptOut: ["profile", "back", "home"]
     readonly property var widgets: {
         const stored = String(AppSettings.values["display.widgets"] ?? "").trim()
@@ -740,6 +740,7 @@ Item {
     onStatusWidgetKeysChanged: capsuleFlash.restart()
     onExtensionNoticeChanged: capsuleFlash.restart()
     onFirstRunChanged: internal.hintFirstRun()
+    onDeviceStatsWantedChanged: overlay.setStatsDrawerOpen(overlay.deviceStatsWanted)
     onMiniChanged: {
         if (overlay.mini)
             tour.cancel()
@@ -750,6 +751,8 @@ Item {
         internal.attachChrome()
         internal.hintFirstRun()
         overlay.arrangeWidgets()
+        if (overlay.deviceStatsWanted)
+            overlay.setStatsDrawerOpen(true)
         if (toolbarPinned)
             floatingToolbar.reveal()
         if (overlay.screenWanted)
@@ -1302,7 +1305,10 @@ Item {
             }
         }
 
-        onCloseRequested: overlay.setStatsDrawerOpen(false)
+        onCloseRequested: {
+            overlay.setStatsDrawerOpen(false)
+            AppSettings.setValue("display.deviceStats", false)
+        }
         onPopOutRequested: {
             DeviceManager.showDeviceStats(overlay.serial)
             overlay.setStatsDrawerOpen(false)
@@ -2215,7 +2221,11 @@ Item {
                     choice: true
                     chosen: overlay.statsDrawerOpen
                     text: qsTr("Device stats")
-                    onTriggered: overlay.toggleStatsDrawer()
+                    onTriggered: {
+                        const next = !overlay.statsDrawerOpen
+                        overlay.setStatsDrawerOpen(next)
+                        AppSettings.setValue("display.deviceStats", next)
+                    }
                 }
                 MenuItem {
                     objectName: "tasksInMore"

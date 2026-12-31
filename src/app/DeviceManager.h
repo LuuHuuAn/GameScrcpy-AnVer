@@ -921,6 +921,7 @@ private:
     void applyLiveSettings();
     void applyLiveSettingsNow();
     void applyFilters(Row& row);
+    void rememberAppDisplaySize(const Row& row, const QSize& applied);
     void applyAllFilters();
     void applyModules();
     void showModuleNotices();

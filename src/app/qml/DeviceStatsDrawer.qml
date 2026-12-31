@@ -19,8 +19,9 @@ Item {
     readonly property bool dedupe: AppSettings.values["display.statsDedupe"] !== false
     readonly property string rawOrder: String(AppSettings.values["display.statsOrder"] ?? "")
     readonly property var defaultOrder: [
-        "fps", "latency", "cpu", "cpuFreq", "temp", "battery", "ram", "bitrate", "refresh", "net"
+        "fps", "battery", "latency", "temp", "cpu", "ram", "bitrate", "refresh", "net", "cpuFreq"
     ]
+    readonly property var defaultHidden: ["bitrate", "refresh", "net", "cpuFreq"]
     readonly property var catalog: [
         { key: "fps", label: qsTr("Stream FPS"), icon: "gauge" },
         { key: "latency", label: qsTr("Latency"), icon: "timer" },
@@ -69,7 +70,7 @@ Item {
         const known = root.defaultOrder
         const trimmed = raw.trim()
         if (trimmed === "")
-            return known.map(key => ({ key: key, visible: true }))
+            return known.map(key => ({ key: key, visible: !root.defaultHidden.includes(key) }))
         const parsed = []
         const seen = []
         for (const token of trimmed.split(/\s+/)) {
@@ -84,14 +85,15 @@ Item {
         }
         for (const key of known) {
             if (!seen.includes(key))
-                parsed.push({ key: key, visible: true })
+                parsed.push({ key: key, visible: !root.defaultHidden.includes(key) })
         }
         return parsed
     }
 
     function saveOrder(entries: var) {
         const isDefault = entries.length === root.defaultOrder.length
-                          && entries.every((entry, idx) => entry.key === root.defaultOrder[idx] && entry.visible)
+                          && entries.every((entry, idx) => entry.key === root.defaultOrder[idx]
+                                                           && entry.visible === !root.defaultHidden.includes(entry.key))
         const encoded = isDefault ? ""
                                   : entries.map(entry => (entry.visible ? entry.key : "-" + entry.key)).join(" ")
         AppSettings.setValue("display.statsOrder", encoded)

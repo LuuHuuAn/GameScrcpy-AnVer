@@ -347,10 +347,12 @@ inline constexpr std::array<std::string_view, 7> kAppDisplayPresetNames{"same", 
                                                                        "1440p", "custom", "window"};
 
 struct IndependentDisplay {
-    AppDisplayPreset size = AppDisplayPreset::Same;
-    std::int32_t width = 1080;
-    std::int32_t height = 2400;
+    AppDisplayPreset size = AppDisplayPreset::Custom;
+    std::int32_t width = 1920;
+    std::int32_t height = 1080;
     std::int32_t density = 0;
+    bool rememberSize = true;
+    bool fullScreen = true;
 
     template <typename V, typename Self>
     static void visit(V& v, Self& m)
@@ -372,6 +374,20 @@ struct IndependentDisplay {
         v.integer("density", m.density, 0, 640,
                   {.title = GS_TRANSLATE_NOOP("Settings", "Independent display density"),
                    .keywords = GS_TRANSLATE_NOOP("Settings", "independent display density dpi scaling"),
+                   .scope = Scope::Device});
+        v.boolean("rememberSize", m.rememberSize,
+                  {.title = GS_TRANSLATE_NOOP("Settings", "Remember last resolution"),
+                   .description = GS_TRANSLATE_NOOP("Settings", "Saves the size chosen from the game window for the "
+                                                                "next time you open an app on this computer."),
+                   .keywords = GS_TRANSLATE_NOOP("Settings", "independent display remember resolution last size width "
+                                                             "height save"),
+                   .scope = Scope::Device});
+        v.boolean("fullScreen", m.fullScreen,
+                  {.title = GS_TRANSLATE_NOOP("Settings", "Start in full screen"),
+                   .description = GS_TRANSLATE_NOOP("Settings", "Opens independent app displays in borderless full "
+                                                                "screen (F11)."),
+                   .keywords = GS_TRANSLATE_NOOP("Settings", "independent display full screen borderless f11 game "
+                                                             "launch"),
                    .scope = Scope::Device});
     }
 
@@ -396,9 +412,10 @@ struct Display {
     bool lowLatency = false;
     std::int32_t sharpness = 0;
     TitleBarMode titleBar = TitleBarMode::Fixed;
-    ToolbarMode toolbar = ToolbarMode::Pinned;
-    StatusCapsule statusCapsule = StatusCapsule::Auto;
+    ToolbarMode toolbar = ToolbarMode::Dwell;
+    StatusCapsule statusCapsule = StatusCapsule::Hidden;
     bool phoneStatus = false;
+    bool deviceStats = true;
     bool cameraGlow = true;
     bool screenOffWhileMirroring = false;
     bool wakeOnConnect = true;
@@ -446,6 +463,14 @@ struct Display {
                    .keywords = GS_TRANSLATE_NOOP("Settings", "battery charge charging temperature heat cpu load usage "
                                                              "phone status overlay"),
                    .scope = Scope::Device,
+                   .live = true});
+        v.boolean("deviceStats", m.deviceStats,
+                  {.title = GS_TRANSLATE_NOOP("Settings", "Device stats"),
+                   .description = GS_TRANSLATE_NOOP("Settings", "Live frame rate, battery, latency, temperature and "
+                                                                "resource figures at the top of the window."),
+                   .keywords = GS_TRANSLATE_NOOP("Settings", "device stats telemetry fps battery latency temperature "
+                                                             "cpu ram capsule"),
+                   .group = Group::Window,
                    .live = true});
         v.boolean("cameraGlow", m.cameraGlow,
                   {.title = GS_TRANSLATE_NOOP("Settings", "Glow while the camera is locked"),
