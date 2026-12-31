@@ -67,10 +67,25 @@ jobs:
         shell: pwsh
         run: .\tools\package.ps1 -NoSetup
 
+      - name: Stage portable folder for artifact
+        shell: pwsh
+        run: |
+          if (Test-Path dist/artifact) { Remove-Item -Recurse -Force dist/artifact }
+          New-Item -ItemType Directory -Force dist/artifact | Out-Null
+          $zip = Get-Item dist/GameScrcpy-*-portable.zip | Select-Object -First 1
+          if (-not $zip) { throw "Portable zip not found in dist/" }
+          Add-Type -AssemblyName System.IO.Compression.FileSystem
+          [IO.Compression.ZipFile]::ExtractToDirectory($zip.FullName, (Resolve-Path dist/artifact).Path)
+          $folders = @(Get-ChildItem -LiteralPath dist/artifact -Directory)
+          if ($folders.Count -ne 1 -or -not (Test-Path (Join-Path $folders[0].FullName 'GameScrcpy.exe')) -or -not (Test-Path (Join-Path $folders[0].FullName 'portable.flag'))) {
+            throw "Expected a single GameScrcpy-<version> portable folder inside dist/artifact"
+          }
+
       - name: Upload portable zip artifact
         uses: actions/upload-artifact@v4
         with:
           name: GameScrcpy-windows-portable
-          path: dist/GameScrcpy-*-portable.zip
+          path: dist/artifact
+          include-hidden-files: true
           if-no-files-found: error
           retention-days: 14
