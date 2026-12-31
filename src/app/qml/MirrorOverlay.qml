@@ -39,7 +39,7 @@ Item {
     readonly property bool cameraGlow: AppSettings.values["display.cameraGlow"]
     readonly property bool toolbarPopupOpen: floatingToolbar.menuOpen || capsuleMenu.visible
     readonly property bool popupOpen: toolbarPopupOpen || pictureMenu.menuOpen || startPanel.visible || aiCorner.open
-                                      || statsDrawer.visible || scriptPrompt.visible || floatingToolbar.holdsFocus
+                                      || statsDrawer.menuOpen || scriptPrompt.visible || floatingToolbar.holdsFocus
                                       || titleBarItem.sizePopupOpen
     property bool closeChosen: false
     readonly property real captionsWidth: fullScreen ? 0 : titleBarItem.captionsWidth
@@ -174,8 +174,8 @@ Item {
             pictureMenu.close()
             return true
         }
-        if (statsDrawer.visible) {
-            overlay.setStatsDrawerOpen(false)
+        if (statsDrawer.menuOpen) {
+            statsDrawer.closeMenu()
             return true
         }
         if (aiCorner.open) {
@@ -1123,7 +1123,9 @@ Item {
         objectName: "scriptDrawings"
         anchors.fill: parent
         picture: overlay.pictureRect
-        progressTop: floatingToolbar.y + floatingToolbar.height + Theme.size.toastBelowCapsule
+        progressTop: Math.max(floatingToolbar.y + floatingToolbar.height,
+                              statsDrawer.visible ? statsDrawer.y + statsDrawer.height : 0)
+                     + Theme.size.toastBelowCapsule
         visible: !overlay.editing && !overlay.mini
     }
 
@@ -1229,9 +1231,13 @@ Item {
 
         objectName: "phoneStatus"
         readonly property string text: overlay.phoneStatus.text ?? ""
+        readonly property bool hiddenByStats: statsDrawer.visible && statsDrawer.dedupe
+                                              && (statsDrawer.showsMetric("cpu")
+                                                  || statsDrawer.showsMetric("temp")
+                                                  || statsDrawer.showsMetric("battery"))
 
         visible: overlay.phoneStatusOn && overlay.phoneStatus.available === true && text !== "" && !overlay.mini
-                 && !overlay.editing && !overlay.noPicture
+                 && !overlay.editing && !overlay.noPicture && !hiddenByStats
         x: Math.round(overlay.pictureRect.x + overlay.pictureRect.width - width - Theme.space.sm)
         y: Math.round(overlay.pictureRect.y + Theme.space.sm)
         implicitWidth: phoneStatusText.implicitWidth + 2 * Theme.space.sm
@@ -1272,15 +1278,30 @@ Item {
     DeviceStatsDrawer {
         id: statsDrawer
 
+        readonly property real availableSpan: Math.max(Theme.size.statsCapsuleMinWidth,
+                                                       overlay.width
+                                                       - (extensionSide.shown ? extensionSide.width + Theme.space.sm : 0)
+                                                       - 2 * Theme.space.lg)
+
         open: overlay.statsDrawerOpen && !overlay.mini && !overlay.editing && !overlay.noPicture
         telemetry: overlay.statsTelemetry
-        x: Math.round(overlay.pictureRect.x + overlay.pictureRect.width - width - Theme.space.sm)
-        y: Math.round(phoneStatusLine.visible ? phoneStatusLine.y + phoneStatusLine.height + Theme.space.xs
-                                              : overlay.pictureRect.y + Theme.space.sm)
-        width: Math.min(Theme.size.statsDrawerWidth,
-                        Math.max(Theme.size.statsDrawerMinWidth, overlay.pictureRect.width - 2 * Theme.space.sm))
-        maxHeight: Math.max(Theme.size.statsDrawerMinHeight,
-                            overlay.pictureRect.y + overlay.pictureRect.height - y - Theme.space.sm)
+        maxWidth: availableSpan
+        maxHeight: Math.max(Theme.size.statsDrawerMinHeight, overlay.height - y - Theme.space.lg)
+        x: Math.round(Math.max(Theme.space.lg,
+                               ((overlay.width - (extensionSide.shown ? extensionSide.width + Theme.space.sm : 0))
+                                - width) / 2))
+        y: Math.round(floatingToolbar.visible
+                      ? floatingToolbar.y + floatingToolbar.height + Theme.space.xs
+                      : (overlay.fullScreen ? 0 : titleBarItem.height) + Theme.space.sm)
+
+        Behavior on y {
+            NumberAnimation {
+                duration: Theme.motion.fast
+                easing.type: Easing.BezierSpline
+                easing.bezierCurve: Theme.motion.standard
+            }
+        }
+
         onCloseRequested: overlay.setStatsDrawerOpen(false)
         onPopOutRequested: {
             DeviceManager.showDeviceStats(overlay.serial)
@@ -2466,6 +2487,8 @@ Item {
             task: overlay.taskText
             cameraLocked: overlay.keymap && overlay.cameraLocked
             problem: overlay.capsuleProblem
+            hideRates: statsDrawer.visible && statsDrawer.dedupe
+                       && (statsDrawer.showsMetric("fps") || statsDrawer.showsMetric("latency"))
 
             HoverHandler {
                 cursorShape: Qt.PointingHandCursor
@@ -2619,7 +2642,9 @@ Item {
 
         objectName: "scriptPrompt"
         x: Math.round((parent.width - width) / 2)
-        y: floatingToolbar.y + floatingToolbar.height + Theme.size.toastBelowCapsule
+        y: Math.max(floatingToolbar.y + floatingToolbar.height,
+                    statsDrawer.visible ? statsDrawer.y + statsDrawer.height : 0)
+           + Theme.size.toastBelowCapsule
         onAnswered: (request, json) => {
             DeviceManager.answerPrompt(overlay.serial, Number(request), json)
             overlay.nextPrompt()
@@ -2637,7 +2662,9 @@ Item {
 
         objectName: "latencyCard"
         x: overlay.pictureRect.x + Theme.size.overlayCardEdge
-        y: floatingToolbar.y + floatingToolbar.height + Theme.size.toastBelowCapsule
+        y: Math.max(floatingToolbar.y + floatingToolbar.height,
+                    statsDrawer.visible ? statsDrawer.y + statsDrawer.height : 0)
+           + Theme.size.toastBelowCapsule
         progress: overlay.latencyTest
         visible: shown && !overlay.mini && !overlay.editing
         onStopRequested: latencyCommand.trigger()
@@ -2986,7 +3013,9 @@ Item {
         parent: toastArea
         capsule: true
         y: overlay.editing ? Theme.space.sm
-                           : floatingToolbar.y + floatingToolbar.height + Theme.size.toastBelowCapsule
+                           : Math.max(floatingToolbar.y + floatingToolbar.height,
+                                      statsDrawer.visible ? statsDrawer.y + statsDrawer.height : 0)
+                             + Theme.size.toastBelowCapsule
         onActionTriggered: DeviceManager.toastAction(overlay.serial, 0)
         onSecondActionTriggered: DeviceManager.toastAction(overlay.serial, 1)
     }

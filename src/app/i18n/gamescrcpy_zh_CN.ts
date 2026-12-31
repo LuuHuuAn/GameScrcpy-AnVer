@@ -18703,6 +18703,158 @@
         <source>Saved CSV (%1 rows): %2</source>
         <translation>已保存 CSV（%1 行）：%2</translation>
     </message>
+    <message>
+        <source>%1 fps</source>
+        <translation>%1 fps</translation>
+    </message>
+    <message>
+        <source>FPS %1</source>
+        <translation>FPS %1</translation>
+    </message>
+    <message>
+        <source>Stream FPS · %1</source>
+        <translation>串流帧率 · %1</translation>
+    </message>
+    <message>
+        <source>%1 ms</source>
+        <translation>%1 ms</translation>
+    </message>
+    <message>
+        <source>Lat %1</source>
+        <translation>延迟 %1</translation>
+    </message>
+    <message>
+        <source>Latency · %1</source>
+        <translation>延迟 · %1</translation>
+    </message>
+    <message>
+        <source>%1 Mb/s</source>
+        <translation>%1 Mb/s</translation>
+    </message>
+    <message>
+        <source>Rate %1</source>
+        <translation>码率 %1</translation>
+    </message>
+    <message>
+        <source>Bitrate · %1</source>
+        <translation>码率 · %1</translation>
+    </message>
+    <message>
+        <source>CPU %1%</source>
+        <translation>CPU %1%</translation>
+    </message>
+    <message>
+        <source>CPU %1</source>
+        <translation>CPU %1</translation>
+    </message>
+    <message>
+        <source>CPU load · All cores</source>
+        <translation>CPU 占用 · 全部核心</translation>
+    </message>
+    <message>
+        <source>CPU %1 GHz</source>
+        <translation>CPU %1 GHz</translation>
+    </message>
+    <message>
+        <source>Clk %1</source>
+        <translation>频率 %1</translation>
+    </message>
+    <message>
+        <source>CPU clock · %1</source>
+        <translation>CPU 频率 · %1</translation>
+    </message>
+    <message>
+        <source>RAM %1%</source>
+        <translation>内存 %1%</translation>
+    </message>
+    <message>
+        <source>RAM %1</source>
+        <translation>内存 %1</translation>
+    </message>
+    <message>
+        <source>RAM · %1</source>
+        <translation>内存 · %1</translation>
+    </message>
+    <message>
+        <source>%1 °C</source>
+        <translation>%1 °C</translation>
+    </message>
+    <message>
+        <source>Temp %1</source>
+        <translation>温度 %1</translation>
+    </message>
+    <message>
+        <source>Temperature · %1</source>
+        <translation>温度 · %1</translation>
+    </message>
+    <message>
+        <source>Bat %1%</source>
+        <translation>电量 %1%</translation>
+    </message>
+    <message>
+        <source>Bat %1</source>
+        <translation>电量 %1</translation>
+    </message>
+    <message>
+        <source>Battery &amp; charge · %1</source>
+        <translation>电池与充电 · %1</translation>
+    </message>
+    <message>
+        <source>%1 Hz</source>
+        <translation>%1 Hz</translation>
+    </message>
+    <message>
+        <source>Hz %1</source>
+        <translation>刷新 %1</translation>
+    </message>
+    <message>
+        <source>Refresh rate · %1</source>
+        <translation>刷新率 · %1</translation>
+    </message>
+    <message>
+        <source>%1 %2</source>
+        <translation>%1 %2</translation>
+    </message>
+    <message>
+        <source>Net %1</source>
+        <translation>网络 %1</translation>
+    </message>
+    <message>
+        <source>Phone network · %1</source>
+        <translation>手机网络 · %1</translation>
+    </message>
+    <message>
+        <source>CPU %1% · %2 GHz</source>
+        <translation>CPU %1% · %2 GHz</translation>
+    </message>
+    <message>
+        <source>CPU load &amp; clock · All cores · %1</source>
+        <translation>CPU 占用与频率 · 全部核心 · %1</translation>
+    </message>
+    <message>
+        <source>Merged</source>
+        <translation>已合并</translation>
+    </message>
+    <message>
+        <source>Same as FPS</source>
+        <translation>与帧率相同</translation>
+    </message>
+    <message>
+        <source>Unavailable</source>
+        <translation>不可用</translation>
+    </message>
+    <message>
+        <source>Waiting…</source>
+        <translation>等待中…</translation>
+    </message>
+    <message>
+        <source>No stats shown</source>
+        <translation>未显示统计项</translation>
+    </message>
+    <message>
+        <source>Stats order</source>
+        <translation>统计项顺序</translation>
+    </message>
 </context>
 <context>
     <name>DeviceStatsWindow</name>
@@ -27727,6 +27879,30 @@
         <translation>工具栏 小组件 按钮 胶囊 自定义 顺序 更多</translation>
     </message>
     <message>
+        <source>Stats order</source>
+        <translation>统计项顺序</translation>
+    </message>
+    <message>
+        <source>Which device stats the top capsule shows, in order.</source>
+        <translation>顶部胶囊条显示哪些设备统计及其顺序。</translation>
+    </message>
+    <message>
+        <source>device stats telemetry capsule order customize metrics</source>
+        <translation>设备 统计 遥测 胶囊 顺序 自定义 指标</translation>
+    </message>
+    <message>
+        <source>Filter duplicate stats</source>
+        <translation>过滤重复统计</translation>
+    </message>
+    <message>
+        <source>Hides unavailable metrics, merges related CPU figures, and suppresses matching numbers on other overlays.</source>
+        <translation>隐藏不可用指标，合并相关 CPU 数值，并避免在其他浮层重复显示相同数据。</translation>
+    </message>
+    <message>
+        <source>device stats duplicate filter dedupe capsule phone status</source>
+        <translation>设备 统计 重复 过滤 去重 胶囊 手机状态</translation>
+    </message>
+    <message>
         <source>Sound</source>
         <translation>声音</translation>
     </message>
@@ -29608,6 +29784,81 @@
     <message>
         <source>Name of the state</source>
         <translation>状态名称</translation>
+    </message>
+</context>
+<context>
+    <name>StatsOrderPopup</name>
+    <message>
+        <source>Stats order</source>
+        <translation>统计项顺序</translation>
+    </message>
+    <message>
+        <source>Offline</source>
+        <translation>离线</translation>
+    </message>
+    <message>
+        <source>Paused</source>
+        <translation>已暂停</translation>
+    </message>
+    <message>
+        <source>Live</source>
+        <translation>实时</translation>
+    </message>
+    <message>
+        <source>Default</source>
+        <translation>默认</translation>
+    </message>
+    <message>
+        <source>Filter duplicate stats</source>
+        <translation>过滤重复统计</translation>
+    </message>
+    <message>
+        <source>Hide unavailable items and avoid duplicate overlays</source>
+        <translation>隐藏不可用项并避免在其他浮层重复显示</translation>
+    </message>
+    <message>
+        <source>Move up</source>
+        <translation>上移</translation>
+    </message>
+    <message>
+        <source>Move down</source>
+        <translation>下移</translation>
+    </message>
+    <message>
+        <source>Stop log</source>
+        <translation>停止记录</translation>
+    </message>
+    <message>
+        <source>Start log</source>
+        <translation>开始记录</translation>
+    </message>
+    <message>
+        <source>Resume</source>
+        <translation>继续</translation>
+    </message>
+    <message>
+        <source>Pause</source>
+        <translation>暂停</translation>
+    </message>
+    <message>
+        <source>Clear</source>
+        <translation>清除</translation>
+    </message>
+    <message>
+        <source>Open log folder</source>
+        <translation>打开日志文件夹</translation>
+    </message>
+    <message>
+        <source>Open in window</source>
+        <translation>在独立窗口中打开</translation>
+    </message>
+    <message>
+        <source>Recording CSV (%1 rows): %2</source>
+        <translation>正在记录 CSV（%1 行）：%2</translation>
+    </message>
+    <message>
+        <source>Saved CSV (%1 rows): %2</source>
+        <translation>已保存 CSV（%1 行）：%2</translation>
     </message>
 </context>
 <context>

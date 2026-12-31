@@ -58,3 +58,4 @@ singleton Converters 1.0 Converters.qml
 singleton ProfileExport 1.0 ProfileExport.qml
 singleton ExtensionUpdates 1.0 ExtensionUpdates.qml
 NearbyPhones 1.0 NearbyPhones.qml
+PhoneTelemetry 1.0 PhoneTelemetry.qml

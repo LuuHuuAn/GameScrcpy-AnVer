@@ -16,8 +16,11 @@ Item {
     property bool cameraLocked: false
     property string problem
     property bool flat: false
+    property bool hideRates: false
 
     readonly property string rateText: {
+        if (capsule.hideRates)
+            return ""
         const parts = []
         if (capsule.framesPerSecond >= 0)
             parts.push(qsTr("%1 fps").arg(Math.round(capsule.framesPerSecond)))

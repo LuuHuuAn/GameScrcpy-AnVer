@@ -609,6 +609,22 @@ TEST_CASE("the catalog lists the settings the settings page shows, with their fa
     CHECK(toolbar->choices == std::vector<std::string_view>{"dwell", "pinned", "shortcut"});
     CHECK(toolbar->defaultValue == Value(std::string("pinned")));
 
+    const Entry* statsOrder = findSetting("display.statsOrder");
+    REQUIRE(statsOrder != nullptr);
+    CHECK(statsOrder->kind == Kind::Text);
+    CHECK(statsOrder->page == Page::Video);
+    CHECK(statsOrder->facets.scope == Scope::Global);
+    CHECK(statsOrder->facets.live);
+    CHECK(statsOrder->defaultValue == Value(std::string()));
+
+    const Entry* statsDedupe = findSetting("display.statsDedupe");
+    REQUIRE(statsDedupe != nullptr);
+    CHECK(statsDedupe->kind == Kind::Boolean);
+    CHECK(statsDedupe->page == Page::Video);
+    CHECK(statsDedupe->facets.scope == Scope::Global);
+    CHECK(statsDedupe->facets.live);
+    CHECK(statsDedupe->defaultValue == Value(true));
+
     const Entry* screenOff = findSetting("display.screenOffWhileMirroring");
     REQUIRE(screenOff != nullptr);
     CHECK(screenOff->kind == Kind::Boolean);

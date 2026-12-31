@@ -308,6 +308,7 @@ void PhoneTelemetry::record(const TelemetryInput& input)
             snap.insert(QStringLiteral("batteryValue"), kDash);
             snap.insert(QStringLiteral("batteryTone"), toneName("normal"));
         }
+        snap.insert(QStringLiteral("batteryCharging"), dev.charging);
         QStringList powerParts;
         if (dev.charging) {
             powerParts.append(tr("Charging"));
@@ -382,6 +383,7 @@ void PhoneTelemetry::record(const TelemetryInput& input)
         snap.insert(QStringLiteral("ramTone"), toneName("normal"));
         snap.insert(QStringLiteral("batteryValue"), kDash);
         snap.insert(QStringLiteral("batteryTone"), toneName("normal"));
+        snap.insert(QStringLiteral("batteryCharging"), false);
         snap.insert(QStringLiteral("batteryDetail"), input.hasTelemetry ? tr("Waiting for device") : tr("Unavailable"));
         snap.insert(QStringLiteral("tempValue"), kDash);
         snap.insert(QStringLiteral("tempTone"), toneName("normal"));

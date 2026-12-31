@@ -28,6 +28,7 @@ qt_add_qml_module(GameScrcpy
         qml/ActionWheelView.qml
         qml/DeviceStatsDrawer.qml
         qml/DeviceStatsWindow.qml
+        qml/StatsOrderPopup.qml
         qml/AiCorner.qml
         qml/AiDisclosureDialog.qml
         qml/AiModelPicker.qml

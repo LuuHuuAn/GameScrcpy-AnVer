@@ -1021,6 +1021,10 @@ Item {
                         path: "display.phoneStatus"
                     }
                     SwitchSetting {
+                        objectName: "statsDedupeSwitch"
+                        path: "display.statsDedupe"
+                    }
+                    SwitchSetting {
                         objectName: "cameraGlowSwitch"
                         path: "display.cameraGlow"
                     }

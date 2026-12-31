@@ -406,6 +406,8 @@ struct Display {
     bool showTouches = false;
     EditingClose closeWhileEditing = EditingClose::Ask;
     std::string widgets;
+    std::string statsOrder;
+    bool statsDedupe = true;
 
     template <typename V, typename Self>
     static void visit(V& v, Self& m)
@@ -493,6 +495,19 @@ struct Display {
                 .keywords = GS_TRANSLATE_NOOP("Settings", "toolbar widgets buttons capsule customize order more"),
                 .group = Group::Window,
                 .live = true});
+        v.text("statsOrder", m.statsOrder, kMaxWidgetsLength,
+               {.title = GS_TRANSLATE_NOOP("Settings", "Stats order"),
+                .description = GS_TRANSLATE_NOOP("Settings", "Which device stats the top capsule shows, in order."),
+                .keywords = GS_TRANSLATE_NOOP("Settings", "device stats telemetry capsule order customize metrics"),
+                .group = Group::Window,
+                .live = true});
+        v.boolean("statsDedupe", m.statsDedupe,
+                  {.title = GS_TRANSLATE_NOOP("Settings", "Filter duplicate stats"),
+                   .description = GS_TRANSLATE_NOOP("Settings", "Hides unavailable metrics, merges related CPU figures, "
+                                                                "and suppresses matching numbers on other overlays."),
+                   .keywords = GS_TRANSLATE_NOOP("Settings", "device stats duplicate filter dedupe capsule phone status"),
+                   .group = Group::Window,
+                   .live = true});
     }
 
     friend bool operator==(const Display&, const Display&) = default;

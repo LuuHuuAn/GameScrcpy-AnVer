@@ -110,6 +110,14 @@ QtObject {
     final readonly property int statsDrawerMinHeight: 160
     final readonly property int statsDrawerSparkWidth: 72
     final readonly property int statsDrawerSparkHeight: 24
+    final readonly property int statsCapsuleHeight: 28
+    final readonly property int statsCapsuleMinWidth: 180
+    final readonly property int statsCapsuleAction: 22
+    final readonly property int statsCapsuleDot: 6
+    final readonly property int statsCapsuleDividerHeight: 14
+    final readonly property int statsOrderWidth: 360
+    final readonly property int statsOrderMaxHeight: 480
+    final readonly property int statsOrderRowHeight: 34
     final readonly property int consoleLine: 22
     final readonly property int consoleTag: 160
     final readonly property int aiConversationRow: 46

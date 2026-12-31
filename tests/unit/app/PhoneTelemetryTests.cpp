@@ -69,6 +69,12 @@ TEST_CASE("PhoneTelemetry retains the last 60 seconds (120 samples) per series")
     CHECK_EQ(model.current().value(QStringLiteral("ramValue")).toString(), QStringLiteral("50"));
     CHECK_EQ(model.current().value(QStringLiteral("cpuFreqValue")).toString(), QStringLiteral("2.80"));
     CHECK(model.current().value(QStringLiteral("batteryDetail")).toString().contains(QStringLiteral("4.8 W")));
+    CHECK_FALSE(model.current().value(QStringLiteral("batteryCharging")).toBool());
+
+    TelemetryInput chargingInput = sampleInput(1);
+    chargingInput.device->charging = true;
+    model.record(chargingInput);
+    CHECK(model.current().value(QStringLiteral("batteryCharging")).toBool());
 }
 
 TEST_CASE("PhoneTelemetry pause keeps samples and clearHistory resets them")
