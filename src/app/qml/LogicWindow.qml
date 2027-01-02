@@ -531,18 +531,6 @@ Window {
         }
     }
 
-    AiCorner {
-        objectName: "logicAiCorner"
-        window: "script"
-        context: ({
-            selection: [root.taskMode ? "the task " + root.bench.name
-                        : root.componentMode ? "the component " + root.bench.name : root.bench.name,
-                        root.logic !== null ? root.logic.selectionText : ""].filter(part => part !== "").join("; "),
-            blueprint: root.logic !== null && root.logic.blueprint && root.logic.blueprintDocument !== null
-                       ? root.logic.blueprintDocument.path : ""
-        })
-    }
-
     Component.onCompleted: {
         chrome.attach()
         root.visible = true

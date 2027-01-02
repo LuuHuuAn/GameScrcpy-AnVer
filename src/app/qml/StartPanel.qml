@@ -34,12 +34,11 @@ T.Popup {
     readonly property real cellWidth: (layout.width - gap) / 2
 
     signal templateRequested()
-    signal draftRequested()
     signal communityRequested(string id)
     signal importRequested()
     signal created(string id, bool editing)
 
-    function startBlank(ai: bool) {
+    function startBlank() {
         panel.failure = ""
         const id = ProfileLibrary.createFromTemplate("blank",
                                                      panel.freeName(qsTr("New profile", "name of a new blank profile")),
@@ -50,13 +49,7 @@ T.Popup {
         }
         const device = panel.target
         const editing = device !== null && DeviceManager.editProfile(device.serial, id)
-        if (editing && ai)
-            DeviceManager.showAssistant(device.serial)
         panel.created(id, editing)
-    }
-
-    function startDraft() {
-        panel.draftRequested()
     }
 
     function freeName(base: string): string {
@@ -158,17 +151,10 @@ T.Popup {
                 }
 
                 Choice {
-                    objectName: "startDraft"
-                    glyph: "sparkles"
-                    text: qsTr("AI draft")
-                    onClicked: panel.startDraft()
-                }
-
-                Choice {
                     objectName: "startBlank"
                     glyph: "plus"
                     text: qsTr("Blank")
-                    onClicked: panel.startBlank(false)
+                    onClicked: panel.startBlank()
                 }
 
                 Choice {

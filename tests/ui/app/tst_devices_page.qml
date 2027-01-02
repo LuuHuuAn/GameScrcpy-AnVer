@@ -33,8 +33,21 @@ Item {
         function init() {
             failOnWarning(/.?/)
             DeviceManager.calls = []
+            DeviceManager.scanningDevices = false
             WirelessController.calls = []
             AppSettings.toursQuiet = true
+        }
+
+        function test_R12_scanningBannerShowsScanningTextWhileScanning() {
+            DeviceManager.adbReady = true
+            DeviceManager.deviceCount = 0
+            DeviceManager.scanningDevices = true
+            const banner = findChild(test.page, "scanningDevicesBanner")
+            verify(banner !== null)
+            tryVerify(() => banner.visible)
+            DeviceManager.scanningDevices = false
+            tryVerify(() => !banner.visible)
+            DeviceManager.adbReady = false
         }
 
         function panelOf() {

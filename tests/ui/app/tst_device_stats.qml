@@ -137,23 +137,45 @@ Item {
 
             const upBtn = findChild(rows[1], "statsOrderUpButton")
             verify(upBtn !== null)
+            compare(upBtn.tone, "secondary")
             mouseClick(upBtn)
             tryCompare(test.drawer, "rawOrder", "battery fps latency temp cpu ram -bitrate -refresh -net -cpuFreq")
+            compare(popup.movedKey, "battery")
             compare(metricKeys()[0], "battery")
             compare(metricKeys()[1], "fps")
+
+            const downBtn = findChild(rows[0], "statsOrderDownButton")
+            verify(downBtn !== null)
+            compare(downBtn.tone, "secondary")
+            mouseClick(downBtn)
+            tryCompare(test.drawer, "rawOrder", "fps battery latency temp cpu ram -bitrate -refresh -net -cpuFreq")
 
             const toggle = findChild(rows[0], "statsOrderToggle")
             verify(toggle !== null)
             mouseClick(toggle)
-            verify(!metricKeys().includes("battery"))
+            verify(!metricKeys().includes("fps"))
 
             const resetBtn = findChild(popup.contentItem, "statsOrderResetButton")
             verify(resetBtn !== null)
             mouseClick(resetBtn)
             compare(test.drawer.rawOrder, "")
-            verify(metricKeys().includes("battery"))
+            verify(metricKeys().includes("fps"))
             compare(metricKeys()[0], "fps")
             compare(metricKeys()[1], "battery")
+        }
+
+        function test_R12_bottomEdgeDrawerOpensStatsOrderPopupAboveCapsule() {
+            test.drawer.bottomEdge = true
+            test.drawer.y = root.height - test.drawer.height - Theme.size.statusCapsuleBottom
+            const orderButton = findChild(test.drawer, "statsOrderButton")
+            verify(orderButton !== null)
+            mouseClick(orderButton)
+
+            const popup = findChild(test.drawer, "statsOrderPopup")
+            verify(popup !== null)
+            tryVerify(() => popup.opened)
+            verify(popup.y < 0)
+            test.drawer.closeMenu()
         }
 
         function test_R12_statusCapsuleHideRatesSuppressesDuplicateFpsAndLatency() {

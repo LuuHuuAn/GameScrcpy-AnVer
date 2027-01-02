@@ -35,9 +35,8 @@ Window {
     property bool screenStaged: false
     property bool screenDeferred: false
     property bool extensionsNoticeWanted: false
-    property AiWindow assistantWindow: null
     readonly property bool narrow: root.width < Theme.size.narrowWindow
-    readonly property real bubbleClear: hubAi.bubbleShown && hubAi.spot === null ? Theme.size.aiBubbleClear : 0
+    readonly property real bubbleClear: 0
     readonly property int updateCount: Object.values(ExtensionUpdates.states)
                                              .filter(state => (state?.version ?? "") !== "").length
     readonly property var pageNames: ["devices", "profiles", "tasks", "extensions", "settings", "help"]
@@ -92,8 +91,6 @@ Window {
     }
 
     function quitGameScrcpy() {
-        if (root.assistantWindow !== null)
-            root.assistantWindow.close()
         DeviceManager.quitFromMainWindow()
     }
 
@@ -214,13 +211,6 @@ Window {
         if (!root.screenStaged || root.screenDeferred || MirrorRequests.screenAnnounced)
             return
         const id = MirrorRequests.screen
-        if (id === "AI1.8" && McpServer.approval === "")
-            return
-        if (id === "DL1.11" && McpServer.confirmation.id === undefined) {
-            if (McpServer.approval !== "")
-                McpServer.approveForRun(McpServer.approval)
-            return
-        }
         if (id === "DL1.17") {
             if (ExtensionHost.versionBlocked.length === 0)
                 return
@@ -242,7 +232,7 @@ Window {
         const serial = mirror !== null ? mirror.serial : ""
         const profile = root.screenProfile(words, mirror)
         const settingsPages = { "A1.6": "video", "S1.1": "video", "S1.2": "window", "S1.3": "audio", "S1.4": "input",
-                                "S1.5": "shortcuts", "S1.6": "phone", "S1.7": "recording", "S1.8": "ai", "S1.9": "mcp",
+                                "S1.5": "shortcuts", "S1.6": "phone", "S1.7": "recording",
                                 "S1.10": "appearance", "S1.11": "startup", "S1.12": "extensions", "S1.13": "about",
                                 "S1.15": "video" }
         const helpTopics = { "H1.1": "", "H1.2": "connecting", "H1.3": "faq", "H1.4": "api/vision", "TR1.8": "tours" }
@@ -317,9 +307,8 @@ Window {
         case "P1.3":
             onProfiles(page => page.startNewProfile())
             break
-        case "P1.4":
         case "P1.5":
-            onProfiles(page => page.startNewProfileFrom(id === "P1.4" ? "ai" : "community"))
+            onProfiles(page => page.startNewProfileFrom("community"))
             break
         case "P1.6":
             onProfiles(page => page.chosen = "")
@@ -449,28 +438,6 @@ Window {
         case "N1.1":
             trayMenu.popup()
             break
-        case "AI1.2":
-        case "AI1.4":
-            hubAi.show()
-            break
-        case "AI1.3":
-        case "DL1.19":
-            root.screenDeferred = true
-            hubAi.show()
-            break
-        case "AI1.5":
-            AiChats.openWindow()
-            break
-        case "AI1.6":
-            root.screenDeferred = true
-            AiChats.openWindow()
-            break
-        case "AI1.7": {
-            const draft = McpServer.pendingDrafts[0] ?? null
-            if (draft !== null)
-                mcpPrompts.showDraft(draft.client, draft.target, true)
-            break
-        }
         case "M1.5":
             Commands.trigger("device.fullscreen", serial)
             break
@@ -575,10 +542,6 @@ Window {
             AppSettings.resetTour(key)
             rail.currentIndex = 4
             settingsPage.whenReady(item => (item as SettingsPage).startTour())
-            break
-        case "assistant":
-            AppSettings.resetTour(key)
-            root.notify(qsTr("The tour plays the next time you open the AI assistant"))
             break
         case "mirror":
             AppSettings.resetTour(key)
@@ -1032,45 +995,6 @@ Window {
     }
 
     Connections {
-        target: AiAssistant
-
-        function onSettingsWanted() {
-            root.showSettings("assistant")
-            root.bringForward()
-        }
-    }
-
-    Connections {
-        target: AiChats
-
-        function onWindowWanted() {
-            if (root.assistantWindow === null) {
-                root.assistantWindow = assistantWindowMaker.createObject(null) as AiWindow
-                AiChats.windowOpen = root.assistantWindow !== null
-                return
-            }
-            if (root.assistantWindow.visibility === Window.Minimized)
-                root.assistantWindow.showNormal()
-            root.assistantWindow.raise()
-            root.assistantWindow.requestActivate()
-        }
-
-        function onPageWanted(page: string, section: string) {
-            if (page === "help") {
-                root.showHelp(section)
-            } else if (page === "settings") {
-                root.showSettings(section)
-            } else {
-                const index = root.pageNames.indexOf(page)
-                if (index < 0)
-                    return
-                rail.currentIndex = index
-            }
-            root.bringForward()
-        }
-    }
-
-    Connections {
         target: Commands
 
         function onUiRequested(id: string, target: string) {
@@ -1121,9 +1045,6 @@ Window {
                 root.bringForward()
                 root.searchOpen = true
                 Qt.callLater(searchField.begin)
-                return
-            case "app.assistant":
-                AiChats.toggle()
                 return
             case "app.mainWindow":
                 if (root.visible && root.active)
@@ -1792,12 +1713,6 @@ Window {
         onDownloadRequested: Qt.openUrlExternally(AppInfo.releasesUrl)
     }
 
-    McpPrompts {
-        id: mcpPrompts
-
-        onAttentionWanted: question => root.attend(qsTr("An AI connection is waiting for you"), question)
-    }
-
     HardwarePicker {
         onAttentionWanted: question => root.attend(qsTr("A device permission is waiting for you"), question)
     }
@@ -1903,24 +1818,6 @@ Window {
         }
     }
 
-    Component {
-        id: assistantWindowMaker
-
-        AiWindow {}
-    }
-
-    AiCorner {
-        id: hubAi
-
-        objectName: "hubAiCorner"
-        window: "main"
-        context: ({
-            page: pageHost.current === helpPage ? "help"
-                : pageHost.current === extensionPage ? "extension " + extensionPage.entryId
-                : root.pageNames[rail.currentIndex] ?? ""
-        })
-    }
-
     TourOverlay {
         id: extensionTour
 
@@ -2002,19 +1899,6 @@ Window {
 
         function onCountsChanged() {
             Qt.callLater(root.stageScreen)
-        }
-    }
-
-    Connections {
-        target: McpServer
-        enabled: root.screenStaged && !MirrorRequests.screenAnnounced
-
-        function onApprovalChanged() {
-            Qt.callLater(root.settleScreen)
-        }
-
-        function onConfirmationChanged() {
-            Qt.callLater(root.settleScreen)
         }
     }
 

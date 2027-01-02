@@ -313,17 +313,5 @@ Window {
         }
     }
 
-    AiCorner {
-        objectName: "visionAiCorner"
-        window: "vision"
-        bubbleBottom: Theme.size.aiBubbleInset
-        context: ({
-            serial: root.bench.phone,
-            profile: root.bench.profileId,
-            profileName: root.bench.profileName,
-            selection: root.bench.selectedKind !== "" ? root.bench.selectedKind + " " + root.bench.selectedName : ""
-        })
-    }
-
     Component.onCompleted: chrome.attach()
 }

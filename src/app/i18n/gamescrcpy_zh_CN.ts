@@ -1861,6 +1861,10 @@
         <translation>设备</translation>
     </message>
     <message>
+        <source>Scanning...</source>
+        <translation>正在扫描…</translation>
+    </message>
+    <message>
         <source>Profiles</source>
         <translation>方案</translation>
     </message>
@@ -10920,6 +10924,10 @@
         <translation>设备</translation>
     </message>
     <message>
+        <source>Scanning...</source>
+        <translation>正在扫描…</translation>
+    </message>
+    <message>
         <source>You hid these because they are not capture cards. Choose Treat as capture card to bring one back.</source>
         <translation>这些是你标记为非采集卡而隐藏的设备。选择“当作采集卡”可将其恢复。</translation>
     </message>
@@ -11142,8 +11150,8 @@
         <translation>在法律允许的范围内，作者不对因使用本软件造成的任何损失或损害承担责任。</translation>
     </message>
     <message>
-        <source>GameScrcpy runs on your computer and does not send your data anywhere unless you turn on a feature that does, such as the AI assistant, which sends what you ask to the service you set up.</source>
-        <translation>GameScrcpy 在你的电脑上运行，除非你开启了联网功能（例如 AI 小助手会将你的提问发送到你配置的服务），否则不会将你的数据发送到任何地方。</translation>
+        <source>GameScrcpy runs on your computer and does not send your data anywhere unless you choose to share or export it.</source>
+        <translation>GameScrcpy 在你的电脑上运行，除非你主动选择分享或导出，否则不会将数据发送到任何地方。</translation>
     </message>
 </context>
 <context>
@@ -12984,6 +12992,10 @@
         <translation>设备</translation>
     </message>
     <message>
+        <source>Scanning...</source>
+        <translation>正在扫描…</translation>
+    </message>
+    <message>
         <source>Profiles</source>
         <translation>方案</translation>
     </message>
@@ -14777,6 +14789,10 @@
     <message>
         <source>Devices</source>
         <translation>设备</translation>
+    </message>
+    <message>
+        <source>Scanning...</source>
+        <translation>正在扫描…</translation>
     </message>
     <message>
         <source>The mirror window</source>
@@ -16679,8 +16695,8 @@
         <translation>开始搭建</translation>
     </message>
     <message>
-        <source>Not sure what a block does? Rest the mouse on it, or ask the AI assistant at the bottom right. Help can replay this tour.</source>
-        <translation>不清楚某个节点的用法？将鼠标悬停在节点上查看说明，或询问右下角的 AI 小助手。可在帮助中重新查看此引导。</translation>
+        <source>Not sure what a block does? Rest the mouse on it to inspect what it needs. Help can replay this tour.</source>
+        <translation>不清楚某个节点的用法？将鼠标悬停在节点上即可查看所需参数。可在帮助中重新查看此引导。</translation>
     </message>
 </context>
 <context>
@@ -16857,6 +16873,10 @@
     <message>
         <source>Devices</source>
         <translation>设备</translation>
+    </message>
+    <message>
+        <source>Scanning...</source>
+        <translation>正在扫描…</translation>
     </message>
     <message>
         <source>This extension is not installed</source>
@@ -21642,8 +21662,8 @@
         <translation>无法切换回原来的方案。</translation>
     </message>
     <message>
-        <source>Start from a template or a blank one, or let the AI assistant build one with you. Then edit its keys in the mirror window.</source>
-        <translation>从模板或空白方案开始，也可以由 AI 小助手协助创建。创建后在投屏窗口中编辑其键位。</translation>
+        <source>Start from a template or a blank one. Then edit its keys in the mirror window.</source>
+        <translation>从模板或空白方案开始。创建后可在投屏窗口中编辑其键位。</translation>
     </message>
     <message>
         <source>Search</source>
@@ -27771,18 +27791,6 @@
         <translation>独立显示器 记住 分辨率 上次 大小 宽度 高度 保存</translation>
     </message>
     <message>
-        <source>Start in full screen</source>
-        <translation>默认全屏启动</translation>
-    </message>
-    <message>
-        <source>Opens independent app displays in borderless full screen (F11).</source>
-        <translation>以无边框全屏模式 (F11) 打开独立应用显示窗口。</translation>
-    </message>
-    <message>
-        <source>independent display full screen borderless f11 game launch</source>
-        <translation>独立显示器 全屏 无边框 f11 游戏 启动</translation>
-    </message>
-    <message>
         <source>Device stats</source>
         <translation>设备状态统计</translation>
     </message>
@@ -28965,8 +28973,8 @@
         <translation>以上是设置的全部内容</translation>
     </message>
     <message>
-        <source>The AI assistant&apos;s service and key are set up under AI. Help can replay this tour.</source>
-        <translation>AI 小助手的服务和密钥在“AI”中配置。可在帮助中重新查看此引导。</translation>
+        <source>Help can replay this tour.</source>
+        <translation>可在帮助中重新查看此引导。</translation>
     </message>
     <message>
         <source>The crop is larger than the %1 × %2 display.</source>
@@ -31044,8 +31052,8 @@
         <translation>欢迎使用 GameScrcpy</translation>
     </message>
     <message>
-        <source>In three minutes this tour goes through the main parts: connecting a phone, mirroring it, the keys, blueprint logic, tasks, extensions and the assistant.</source>
-        <translation>此引导用三分钟介绍主要部分：连接手机、投屏、键位、蓝图逻辑、任务、扩展和小助手。</translation>
+        <source>In three minutes this tour goes through the main parts: connecting a phone, mirroring it, the keys, blueprint logic, tasks and extensions.</source>
+        <translation>此引导用三分钟介绍主要部分：连接手机、投屏、键位、蓝图逻辑、任务和扩展。</translation>
     </message>
     <message>
         <source>Esc leaves the tour at any time, and Help › Tours starts it again from any chapter.</source>
@@ -31176,24 +31184,12 @@
         <translation>带本地代码的扩展须先通过检查才能运行。</translation>
     </message>
     <message>
-        <source>The assistant</source>
-        <translation>小助手</translation>
-    </message>
-    <message>
-        <source>Ask it when a part is unclear or broken, or to write logic for you: it thinks, then looks, then acts, shows every step of it and asks before it changes anything.</source>
-        <translation>遇到不理解或出错的地方，或需要编写逻辑时，均可向其提问：它会先分析、再查看、后执行，每一步都会展示，执行任何改动前都会先询问。</translation>
-    </message>
-    <message>
-        <source>Settings › Assistant can open the assistant in a window of its own.</source>
-        <translation>在“设置 › AI 小助手”中可以让小助手在单独的窗口中打开。</translation>
-    </message>
-    <message>
         <source>Settings</source>
         <translation>设置</translation>
     </message>
     <message>
-        <source>Picture quality, delay, shortcuts, the look and the assistant&apos;s model are all in Settings, and a change takes effect at once.</source>
-        <translation>画质、延迟、快捷键、外观和小助手使用的模型均在“设置”中，修改后立即生效。</translation>
+        <source>Picture quality, delay, shortcuts and the look are all in Settings, and a change takes effect at once.</source>
+        <translation>画质、延迟、快捷键和外观均在“设置”中，修改后立即生效。</translation>
     </message>
     <message>
         <source>The search box at the top finds a setting by its name.</source>
@@ -31204,8 +31200,8 @@
         <translation>引导到此结束</translation>
     </message>
     <message>
-        <source>You have met the main parts. Contents goes back to any chapter, and the assistant answers the rest.</source>
-        <translation>主要部分已介绍完毕。“目录”可以返回任意一章，其他问题可询问小助手。</translation>
+        <source>You have met the main parts. Contents goes back to any chapter.</source>
+        <translation>主要部分已介绍完毕。“目录”可以返回任意一章。</translation>
     </message>
     <message>
         <source>The Help page explains each part in words and pictures.</source>

@@ -347,7 +347,6 @@ TEST_CASE("R10: an independent display set to the computer screen's shape is kep
         CHECK(settings.values().value(QStringLiteral("independentDisplay.width")).toInt() == 1920);
         CHECK(settings.values().value(QStringLiteral("independentDisplay.height")).toInt() == 1080);
         CHECK(settings.values().value(QStringLiteral("independentDisplay.rememberSize")).toBool());
-        CHECK(settings.values().value(QStringLiteral("independentDisplay.fullScreen")).toBool());
         CHECK(settings.setValue(size, QStringLiteral("screen")));
         CHECK(settings.values().value(size).toString() == QStringLiteral("screen"));
         CHECK_FALSE(settings.setValue(size, QStringLiteral("monitor")));

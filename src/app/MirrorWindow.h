@@ -66,6 +66,8 @@ public:
     [[nodiscard]] bool fullScreen() const noexcept { return m_fullScreen; }
     [[nodiscard]] bool handleEscape();
     void setMini(bool on);
+    void centerOnScreen();
+    void disableAutoCenter() noexcept { m_autoCenter = false; }
     void showAtActualSize();
     QSize applyWindowSize(const QSize& targetPixels, bool isAppDisplay);
     void syncWindowSize();
@@ -235,6 +237,7 @@ private:
     QPointer<QQuickItem> m_overlay;
     PopupWatch m_popup;
     qreal m_aspect = 0;
+    bool m_autoCenter = true;
     bool m_fullScreen = false;
     bool m_toolbarPinned = false;
     settings::ToolbarMode m_toolbarMode = settings::ToolbarMode::Pinned;

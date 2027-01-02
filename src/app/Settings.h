@@ -352,7 +352,6 @@ struct IndependentDisplay {
     std::int32_t height = 1080;
     std::int32_t density = 0;
     bool rememberSize = true;
-    bool fullScreen = true;
 
     template <typename V, typename Self>
     static void visit(V& v, Self& m)
@@ -381,13 +380,6 @@ struct IndependentDisplay {
                                                                 "next time you open an app on this computer."),
                    .keywords = GS_TRANSLATE_NOOP("Settings", "independent display remember resolution last size width "
                                                              "height save"),
-                   .scope = Scope::Device});
-        v.boolean("fullScreen", m.fullScreen,
-                  {.title = GS_TRANSLATE_NOOP("Settings", "Start in full screen"),
-                   .description = GS_TRANSLATE_NOOP("Settings", "Opens independent app displays in borderless full "
-                                                                "screen (F11)."),
-                   .keywords = GS_TRANSLATE_NOOP("Settings", "independent display full screen borderless f11 game "
-                                                             "launch"),
                    .scope = Scope::Device});
     }
 

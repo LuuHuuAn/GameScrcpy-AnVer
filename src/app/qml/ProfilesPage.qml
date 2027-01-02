@@ -1014,7 +1014,7 @@ Item {
                         readonly property bool readOnly: card.modelData.readOnly === true
                         readonly property var users: page.usersOf(card.modelData.id)
                         readonly property bool fresh: page.fresh !== "" && card.modelData.id === page.fresh
-                        readonly property string draftBy: McpServer.draftProfiles[card.modelData.id] ?? ""
+                        readonly property string draftBy: ""
 
                         objectName: "profileCard"
                         width: page.cardWidth
@@ -1280,7 +1280,7 @@ Item {
         readonly property var stats: detailPane.entry !== null ? ProfileLibrary.stats[detailPane.entry.id] ?? ({}) : ({})
         readonly property var editOn: detailPane.users.length > 0 ? detailPane.users[0] : null
         readonly property bool usable: detailPane.entry !== null && detailPane.entry.error === ""
-        readonly property string draftBy: detailPane.entry !== null ? McpServer.draftProfiles[detailPane.entry.id] ?? "" : ""
+        readonly property string draftBy: ""
 
         objectName: "profileDetail"
         anchors.right: parent.right
@@ -1829,8 +1829,7 @@ Item {
             {
                 target: function() { return tour.findItem(page, "newProfile") },
                 title: qsTr("New profile"),
-                text: qsTr("Start from a template or a blank one, or let the AI assistant build one with you. Then "
-                           + "edit its keys in the mirror window.")
+                text: qsTr("Start from a template or a blank one. Then edit its keys in the mirror window.")
             },
             {
                 target: search,

@@ -623,12 +623,6 @@ TEST_CASE("the catalog lists the settings the settings page shows, with their fa
     CHECK(rememberSize->facets.scope == Scope::Device);
     CHECK(rememberSize->defaultValue == Value(true));
 
-    const Entry* appFullScreen = findSetting("independentDisplay.fullScreen");
-    REQUIRE(appFullScreen != nullptr);
-    CHECK(appFullScreen->kind == Kind::Boolean);
-    CHECK(appFullScreen->facets.scope == Scope::Device);
-    CHECK(appFullScreen->defaultValue == Value(true));
-
     const Entry* statsOrder = findSetting("display.statsOrder");
     REQUIRE(statsOrder != nullptr);
     CHECK(statsOrder->kind == Kind::Text);

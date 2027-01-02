@@ -497,6 +497,34 @@ Item {
                 topPadding: visibleChildren.length > 0 ? Theme.space.lg : 0
                 spacing: Theme.space.md
 
+                Card {
+                    id: scanBanner
+
+                    objectName: "scanningDevicesBanner"
+                    visible: DeviceManager.scanningDevices
+                    width: parent.width
+                    padding: Theme.space.md
+
+                    RowLayout {
+                        width: scanBanner.availableWidth
+                        spacing: Theme.space.sm
+
+                        Spinner {
+                            Layout.alignment: Qt.AlignVCenter
+                        }
+
+                        Text {
+                            Layout.fillWidth: true
+                            Layout.alignment: Qt.AlignVCenter
+                            textFormat: Text.PlainText
+                            text: qsTr("Scanning...")
+                            color: Theme.colors.textPrimary
+                            font: Theme.type.label.font
+                            elide: Text.ElideRight
+                        }
+                    }
+                }
+
                 InlineAlert {
                     width: parent.width
                     visible: DeviceManager.setupProblem !== ""
@@ -539,10 +567,11 @@ Item {
                 id: emptyState
 
                 width: parent.width
-                height: cards.count === 0 && DeviceManager.adbReady ? Math.max(emptyColumn.implicitHeight,
-                                           content.height - header.height - alerts.height - footerArea.height
-                                           - Theme.space.md) : 0
-                visible: cards.count === 0 && DeviceManager.adbReady
+                height: cards.count === 0 && DeviceManager.adbReady && !DeviceManager.scanningDevices
+                        ? Math.max(emptyColumn.implicitHeight,
+                                   content.height - header.height - alerts.height - footerArea.height
+                                   - Theme.space.md) : 0
+                visible: cards.count === 0 && DeviceManager.adbReady && !DeviceManager.scanningDevices
 
                 Column {
                     id: emptyColumn
@@ -941,7 +970,7 @@ Item {
         tourKey: "devices"
         title: qsTr("Devices")
         settings: AppSettings
-        startWhen: page.listShown && DeviceManager.adbReady && !AppSettings.toursQuiet
+        startWhen: page.listShown && DeviceManager.adbReady && !DeviceManager.scanningDevices && !AppSettings.toursQuiet
         steps: [
             {
                 target: function() { return list.count > 0 ? list.itemAtIndex(0) : list.headerItem },

@@ -38,7 +38,7 @@ Item {
     readonly property string toolbarMode: AppSettings.values["display.toolbar"]
     readonly property bool cameraGlow: AppSettings.values["display.cameraGlow"]
     readonly property bool toolbarPopupOpen: floatingToolbar.menuOpen || capsuleMenu.visible
-    readonly property bool popupOpen: toolbarPopupOpen || pictureMenu.menuOpen || startPanel.visible || aiCorner.open
+    readonly property bool popupOpen: toolbarPopupOpen || pictureMenu.menuOpen || startPanel.visible
                                       || statsDrawer.menuOpen || scriptPrompt.visible || floatingToolbar.holdsFocus
                                       || titleBarItem.sizePopupOpen
     property bool closeChosen: false
@@ -177,10 +177,6 @@ Item {
         }
         if (statsDrawer.menuOpen) {
             statsDrawer.closeMenu()
-            return true
-        }
-        if (aiCorner.open) {
-            aiCorner.open = false
             return true
         }
         if (scriptPrompt.request !== "") {
@@ -368,7 +364,6 @@ Item {
         { key: "apps", group: "tools", icon: "apps", text: qsTr("Apps") },
         { key: "files", group: "tools", icon: "folder", text: qsTr("Files") },
         { key: "vision", group: "extensions", icon: "scan", text: qsTr("Image recognition") },
-        { key: "assistant", group: "extensions", icon: "sparkles", text: qsTr("AI assistant") },
         { key: "panels", group: "extensions", icon: "puzzle", text: qsTr("Extension panels") }
     ]
     readonly property var widgetGroups: [
@@ -452,7 +447,6 @@ Item {
         case "fullScreen": return [fullScreenButton]
         case "sync": return [syncButton]
         case "vision": return [visionButton]
-        case "assistant": return [assistantButton]
         case "panels": {
             const made = [extensionPanelsButton]
             for (let at = 0; at < extensionButtons.count; ++at) {
@@ -533,8 +527,6 @@ Item {
             syncDialog.show()
         else if (key === "vision")
             visionButton.click()
-        else if (key === "assistant")
-            DeviceManager.showAssistant(overlay.serial)
         else
             moreMenu.open()
     }
@@ -1126,9 +1118,7 @@ Item {
         objectName: "scriptDrawings"
         anchors.fill: parent
         picture: overlay.pictureRect
-        progressTop: Math.max(floatingToolbar.y + floatingToolbar.height,
-                              statsDrawer.visible ? statsDrawer.y + statsDrawer.height : 0)
-                     + Theme.size.toastBelowCapsule
+        progressTop: floatingToolbar.y + floatingToolbar.height + Theme.size.toastBelowCapsule
         visible: !overlay.editing && !overlay.mini
     }
 
@@ -1286,24 +1276,16 @@ Item {
                                                        - (extensionSide.shown ? extensionSide.width + Theme.space.sm : 0)
                                                        - 2 * Theme.space.lg)
 
+        bottomEdge: true
         open: overlay.statsDrawerOpen && !overlay.mini && !overlay.editing && !overlay.noPicture
         telemetry: overlay.statsTelemetry
         maxWidth: availableSpan
-        maxHeight: Math.max(Theme.size.statsDrawerMinHeight, overlay.height - y - Theme.space.lg)
+        maxHeight: Math.max(Theme.size.statsDrawerMinHeight,
+                            overlay.height - (overlay.fullScreen ? 0 : titleBarItem.height) - 2 * Theme.space.lg)
         x: Math.round(Math.max(Theme.space.lg,
                                ((overlay.width - (extensionSide.shown ? extensionSide.width + Theme.space.sm : 0))
                                 - width) / 2))
-        y: Math.round(floatingToolbar.visible
-                      ? floatingToolbar.y + floatingToolbar.height + Theme.space.xs
-                      : (overlay.fullScreen ? 0 : titleBarItem.height) + Theme.space.sm)
-
-        Behavior on y {
-            NumberAnimation {
-                duration: Theme.motion.fast
-                easing.type: Easing.BezierSpline
-                easing.bezierCurve: Theme.motion.standard
-            }
-        }
+        y: Math.round(overlay.height - height - Theme.size.statusCapsuleBottom)
 
         onCloseRequested: {
             overlay.setStatsDrawerOpen(false)
@@ -1926,17 +1908,6 @@ Item {
         }
 
         ToolbarButton {
-            id: assistantButton
-
-            objectName: "assistantButton"
-            capsule: true
-            visible: overlay.shownAt("assistant", floatingToolbar.compact, floatingToolbar.tight)
-            iconName: "sparkles"
-            text: qsTr("AI assistant")
-            onClicked: DeviceManager.showAssistant(overlay.serial)
-        }
-
-        ToolbarButton {
             id: extensionPanelsButton
 
             objectName: "extensionPanelsButton"
@@ -2376,14 +2347,6 @@ Item {
                             overlay.toast(problem, "triangle-alert")
                     }
                 }
-                MenuItem {
-                    objectName: "assistantInMore"
-                    choice: true
-                    chosen: AppSettings.values["assistant.mirrorBubble"] === true
-                    text: qsTr("AI assistant bubble")
-                    onTriggered: AppSettings.setValue("assistant.mirrorBubble",
-                                                      AppSettings.values["assistant.mirrorBubble"] !== true)
-                }
                 CommandMenuItem {
                     objectName: "filesInMore"
                     commandState: filesCommand
@@ -2597,7 +2560,6 @@ Item {
                 ModalStack.release(startPanel)
         }
         onTemplateRequested: newProfileDialog.start(startPanel.game)
-        onDraftRequested: newProfileDialog.startDraft(startPanel.game)
         onCommunityRequested: id => {
             DeviceManager.useProfile(overlay.serial, id)
             internal.startOpened = false
@@ -2652,9 +2614,7 @@ Item {
 
         objectName: "scriptPrompt"
         x: Math.round((parent.width - width) / 2)
-        y: Math.max(floatingToolbar.y + floatingToolbar.height,
-                    statsDrawer.visible ? statsDrawer.y + statsDrawer.height : 0)
-           + Theme.size.toastBelowCapsule
+        y: floatingToolbar.y + floatingToolbar.height + Theme.size.toastBelowCapsule
         onAnswered: (request, json) => {
             DeviceManager.answerPrompt(overlay.serial, Number(request), json)
             overlay.nextPrompt()
@@ -2672,9 +2632,7 @@ Item {
 
         objectName: "latencyCard"
         x: overlay.pictureRect.x + Theme.size.overlayCardEdge
-        y: Math.max(floatingToolbar.y + floatingToolbar.height,
-                    statsDrawer.visible ? statsDrawer.y + statsDrawer.height : 0)
-           + Theme.size.toastBelowCapsule
+        y: floatingToolbar.y + floatingToolbar.height + Theme.size.toastBelowCapsule
         progress: overlay.latencyTest
         visible: shown && !overlay.mini && !overlay.editing
         onStopRequested: latencyCommand.trigger()
@@ -3023,53 +2981,9 @@ Item {
         parent: toastArea
         capsule: true
         y: overlay.editing ? Theme.space.sm
-                           : Math.max(floatingToolbar.y + floatingToolbar.height,
-                                      statsDrawer.visible ? statsDrawer.y + statsDrawer.height : 0)
-                             + Theme.size.toastBelowCapsule
+                           : floatingToolbar.y + floatingToolbar.height + Theme.size.toastBelowCapsule
         onActionTriggered: DeviceManager.toastAction(overlay.serial, 0)
         onSecondActionTriggered: DeviceManager.toastAction(overlay.serial, 1)
-    }
-
-    AiCorner {
-        id: aiCorner
-
-        objectName: "mirrorAiCorner"
-        window: !overlay.editing ? "mirror"
-                : overlay.keymapItem !== null && overlay.keymapItem.visionShown ? "vision"
-                : overlay.keymapItem !== null && overlay.keymapItem.logicShown ? "logic"
-                : "editor"
-        allowed: !overlay.mini && (overlay.editing || AppSettings.values["assistant.mirrorBubble"] === true)
-        editorUnsaved: overlay.keymapItem !== null && overlay.keymapItem.unsaved
-        context: {
-            const mirror = DeviceManager.mirrors.find(each => each.serial === overlay.serial) ?? {}
-            const editing = mirror.editingId ?? ""
-            const previewing = mirror.previewId ?? ""
-            const profile = overlay.editing
-                            ? (editing !== "" ? editing : (previewing !== "" ? previewing : overlay.profileId))
-                            : overlay.profileId
-            const entry = ProfileLibrary.entries.find(each => each.id === profile) ?? {}
-            return {
-                serial: overlay.serial,
-                phone: mirror.name ?? "",
-                app: overlay.foregroundApp,
-                profile: profile,
-                profileName: entry.name ?? overlay.profileName,
-                selection: overlay.editing && overlay.keymapItem !== null ? overlay.keymapItem.selectionText : "",
-                blueprint: overlay.keymapItem !== null && overlay.keymapItem.logicShown
-                           && overlay.keymapItem.logicView !== null
-                           && overlay.keymapItem.logicView.blueprintDocument !== null
-                           ? overlay.keymapItem.logicView.blueprintDocument.path : ""
-            }
-        }
-    }
-
-    Connections {
-        target: DeviceManager
-
-        function onAssistantWanted(serial: string) {
-            if (serial === overlay.serial)
-                Qt.callLater(aiCorner.show)
-        }
     }
 
     Connections {

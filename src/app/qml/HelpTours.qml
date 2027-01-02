@@ -23,8 +23,7 @@ Column {
         { key: "profiles", name: qsTr("Profiles"), icon: "layers" },
         { key: "tasks", name: qsTr("Tasks"), icon: "bot" },
         { key: "extensions", name: qsTr("Extensions"), icon: "puzzle" },
-        { key: "settings", name: qsTr("Settings"), icon: "gear" },
-        { key: "assistant", name: qsTr("The AI assistant"), icon: "sparkles" }
+        { key: "settings", name: qsTr("Settings"), icon: "gear" }
     ]
 
     signal tourWanted(string key)

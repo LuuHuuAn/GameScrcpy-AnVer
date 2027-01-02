@@ -75,12 +75,6 @@ Column {
     }
 
     CommandState {
-        id: assistantCommand
-
-        command: "app.assistant"
-    }
-
-    CommandState {
         id: fullScreenCommand
 
         command: "device.fullscreen"
@@ -438,7 +432,7 @@ Column {
             title: qsTr("Keyboard shortcuts")
 
             Repeater {
-                model: [paletteCommand, assistantCommand, fullScreenCommand]
+                model: [paletteCommand, fullScreenCommand]
 
                 delegate: Item {
                     id: shortcutRow

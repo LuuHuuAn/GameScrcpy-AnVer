@@ -51,18 +51,17 @@ Item {
 
     readonly property var groupIcons: ({
         video: "monitor", window: "monplay", audio: "vol", input: "gamepad", shortcuts: "keyboard", phone: "phone",
-        recording: "record", ai: "sparkles", mcp: "plug", appearance: "palette", startup: "power", extensions: "puzzle",
-        about: "info"
+        recording: "record", appearance: "palette", startup: "power", extensions: "puzzle", about: "info"
     })
     readonly property var groups: SettingsCatalog.groups.map(group => ({ name: group.name, title: group.title,
                                                                          icon: page.groupIcons[group.name] ?? "" }))
     readonly property var catalogPages: ({
         video: ["video"], window: ["video"], audio: ["audio"], input: ["input"], shortcuts: ["shortcuts"],
-        phone: ["general"], recording: ["video"], ai: ["ai", "assistant"], mcp: ["ai"], appearance: ["appearance"],
+        phone: ["general"], recording: ["video"], appearance: ["appearance"],
         startup: ["general"], extensions: ["extensions", "general"], about: ["about"]
     })
     readonly property var ownedPages: ({
-        video: "video", audio: "audio", input: "input", shortcuts: "shortcuts", phone: "general", ai: "ai",
+        video: "video", audio: "audio", input: "input", shortcuts: "shortcuts", phone: "general",
         appearance: "appearance", extensions: "extensions", about: "about"
     })
 
@@ -72,7 +71,7 @@ Item {
 
     function open(name: string) {
         search.clear()
-        current = name === "assistant" ? "ai" : name === "general" ? "phone" : name
+        current = name === "general" ? "phone" : name
         content.contentY = 0
     }
 
@@ -180,7 +179,7 @@ Item {
             {
                 centered: true,
                 title: qsTr("That's settings"),
-                text: qsTr("The AI assistant's service and key are set up under AI. Help can replay this tour.")
+                text: qsTr("Help can replay this tour.")
             }
         ]
     }
@@ -995,10 +994,6 @@ Item {
                         objectName: "independentDisplayRememberSize"
                         path: "independentDisplay.rememberSize"
                     }
-                    SwitchSetting {
-                        objectName: "independentDisplayFullScreen"
-                        path: "independentDisplay.fullScreen"
-                    }
                     SliderSetting {
                         path: "independentDisplay.density"
                         unit: "dpi"
@@ -1673,34 +1668,6 @@ Item {
             }
 
             Section {
-                name: "ai"
-                info: qsTr("The assistant in the key editor answers questions and changes the keys, the logic and the "
-                         + "blueprint of the profile you edit. Only when you send a message, it sends what you wrote, "
-                         + "the profile with its logic and, when it needs one, a picture of the phone's screen, to "
-                         + "the model service you choose here. Its changes wait in a draft until you apply them.")
-                titleReserve: page.titleReserve
-                shown: page.shows(name, true)
-
-                AiSettings {
-                    objectName: "aiSettings"
-                }
-            }
-
-            Section {
-                name: "mcp"
-                info: qsTr("AI clients on this computer can use GameScrcpy through MCP: look up the script API, try "
-                         + "logic on recordings, see a phone's picture, read the log, change profiles and run "
-                         + "scripts. They connect through a named pipe that only your Windows account can open; no "
-                         + "network port is opened.")
-                titleReserve: page.titleReserve
-                shown: page.shows(name, true)
-
-                McpSettings {
-                    objectName: "mcpSettings"
-                }
-            }
-
-            Section {
                 name: "appearance"
                 titleReserve: page.titleReserve
                 shown: page.shows(name, true)
@@ -1870,9 +1837,6 @@ Item {
                     iconName: "bell"
                     tone: "amber"
 
-                    SwitchSetting {
-                        path: "notifications.mcp"
-                    }
                     SwitchSetting {
                         path: "notifications.clip"
                     }

@@ -209,7 +209,14 @@ void SettingsCatalog::rebuild()
     m_entries.clear();
     m_searchable.clear();
     m_perDevicePages.clear();
-    m_groups = settingGroups();
+    m_groups.clear();
+    for (const settings::Group each : settings::kGroups) {
+        if (each == settings::Group::Ai || each == settings::Group::Mcp) {
+            continue;
+        }
+        m_groups.append(QVariantMap{{QStringLiteral("name"), toQString(settings::groupName(each))},
+                                    {QStringLiteral("title"), settingGroupTitle(each)}});
+    }
     for (const settings::Entry& entry : settings::catalog()) {
         const QString path = toQString(entry.path);
         const QString page = toQString(kPageNames[static_cast<std::size_t>(entry.page)]);
@@ -235,14 +242,17 @@ void SettingsCatalog::rebuild()
                                    {QStringLiteral("perDevice"), perDevice},
                                    {QStringLiteral("defaultValue"), toVariant(entry.defaultValue)},
                                });
-        m_searchable.push_back({path,
-                                page,
-                                entry.group,
-                                perDevice,
-                                {title, description, translated(entry.facets.keywords), toQString(entry.facets.title),
-                                 toQString(entry.facets.description), toQString(entry.facets.keywords)}});
-        if (perDevice && !m_perDevicePages.contains(page)) {
-            m_perDevicePages.append(page);
+        if (entry.group != settings::Group::Ai && entry.group != settings::Group::Mcp &&
+            entry.path != "notifications.mcp") {
+            m_searchable.push_back({path,
+                                    page,
+                                    entry.group,
+                                    perDevice,
+                                    {title, description, translated(entry.facets.keywords), toQString(entry.facets.title),
+                                     toQString(entry.facets.description), toQString(entry.facets.keywords)}});
+            if (perDevice && !m_perDevicePages.contains(page)) {
+                m_perDevicePages.append(page);
+            }
         }
     }
     if (const Commands* commands = Commands::instance()) {

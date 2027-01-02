@@ -19,7 +19,7 @@ QtObject {
             art: "welcome",
             title: qsTr("Welcome to GameScrcpy"),
             text: qsTr("In three minutes this tour goes through the main parts: connecting a phone, mirroring it, the "
-                       + "keys, blueprint logic, tasks, extensions and the assistant."),
+                       + "keys, blueprint logic, tasks and extensions."),
             tip: qsTr("Esc leaves the tour at any time, and Help › Tours starts it again from any chapter."),
             next: qsTr("Start the tour")
         },
@@ -131,21 +131,10 @@ QtObject {
         {
             chapter: script.moreChapter,
             chapterKey: "more",
-            page: 3,
-            target: "corner",
-            art: "assistant",
-            title: qsTr("The assistant"),
-            text: qsTr("Ask it when a part is unclear or broken, or to write logic for you: it thinks, then looks, "
-                       + "then acts, shows every step of it and asks before it changes anything."),
-            tip: qsTr("Settings › Assistant can open the assistant in a window of its own.")
-        },
-        {
-            chapter: script.moreChapter,
-            chapterKey: "more",
             page: 4,
             target: "nav-settings",
             title: qsTr("Settings"),
-            text: qsTr("Picture quality, delay, shortcuts, the look and the assistant's model are all in Settings, and "
+            text: qsTr("Picture quality, delay, shortcuts and the look are all in Settings, and "
                        + "a change takes effect at once."),
             tip: qsTr("The search box at the top finds a setting by its name.")
         },
@@ -155,8 +144,7 @@ QtObject {
             centered: true,
             art: "welcome",
             title: qsTr("That's the tour"),
-            text: qsTr("You have met the main parts. Contents goes back to any chapter, and the assistant answers the "
-                       + "rest."),
+            text: qsTr("You have met the main parts. Contents goes back to any chapter."),
             tip: qsTr("The Help page explains each part in words and pictures."),
             next: qsTr("Done"),
             finish: true

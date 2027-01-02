@@ -408,13 +408,12 @@ TEST_CASE("R12: every setting result names the group its row sits in, and the gr
     says(QStringLiteral("keymap.hints"), QStringLiteral("Mirror window"));
     says(QStringLiteral("capture.folder"), QStringLiteral("Recording and screenshots"));
     says(QStringLiteral("general.language"), QStringLiteral("Appearance"));
-    says(QStringLiteral("mcp.enabled"), QStringLiteral("MCP connection"));
     says(QStringLiteral("audio.bitrateKbps"), QStringLiteral("Audio"));
     says(QStringLiteral("touch.method"), QStringLiteral("Keys and controls"));
     says(QStringLiteral("connections.autoConnectLast"), QStringLiteral("Startup and tray"));
 
     const QVariantList groups = catalog.groups();
-    REQUIRE(groups.size() == 13);
+    REQUIRE(groups.size() == 11);
     QStringList names;
     for (const QVariant& group : groups) {
         const QVariantMap map = group.toMap();
@@ -423,11 +422,11 @@ TEST_CASE("R12: every setting result names the group its row sits in, and the gr
     }
     CHECK(names == QStringList{QStringLiteral("video"), QStringLiteral("window"), QStringLiteral("audio"),
                                QStringLiteral("input"), QStringLiteral("shortcuts"), QStringLiteral("phone"),
-                               QStringLiteral("recording"), QStringLiteral("ai"), QStringLiteral("mcp"),
+                               QStringLiteral("recording"),
                                QStringLiteral("appearance"), QStringLiteral("startup"), QStringLiteral("extensions"),
                                QStringLiteral("about")});
     CHECK(groups.value(0).toMap().value(QStringLiteral("title")).toString() == QStringLiteral("Mirrored picture"));
-    CHECK(groups.value(10).toMap().value(QStringLiteral("title")).toString() == QStringLiteral("Startup and tray"));
+    CHECK(groups.value(8).toMap().value(QStringLiteral("title")).toString() == QStringLiteral("Startup and tray"));
 
     for (const auto& info : gs::app::settingInfos()) {
         INFO(info.path.toStdString());

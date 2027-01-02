@@ -17,7 +17,6 @@ Dialog {
     property string source: "template"
     property bool nameEdited: false
     property bool applyAfter: true
-    property bool modelsAsked: false
     property string failure
     readonly property var mirrors: DeviceManager.mirrors
     readonly property var games: {
@@ -39,13 +38,6 @@ Dialog {
     readonly property var current: templates[chosen] ?? null
     readonly property bool blankChosen: current !== null && current.controls === 0
     readonly property bool portrait: orientation.currentIndex === 1
-    readonly property bool drafting: AiProfileDraft.state === "running"
-    readonly property bool drafted: AiProfileDraft.state === "ready" && (AiProfileDraft.preview.afterKeys ?? null) !== null
-    readonly property var services: ["openai", "openaiResponses", "anthropic"]
-    readonly property var serviceLabels: ({ openai: qsTr("Compatible with OpenAI"),
-                                            openaiResponses: qsTr("OpenAI Responses"),
-                                            anthropic: qsTr("Anthropic") })
-    readonly property string chosenService: services[serviceSelect.currentIndex] ?? "openai"
     readonly property real sideGap: Theme.space.lg + Theme.space.xxs
     readonly property real navWidth: Theme.size.newProfileNav
     readonly property real sideWidth: Theme.size.newProfileSide
@@ -56,8 +48,6 @@ Dialog {
     readonly property real tileWidth: (dialog.middleWidth - 2 * Theme.space.sm) / 3
     readonly property string runningOn: mirrors.filter(mirror => game !== "" && mirror.app === game)
                                                .map(mirror => mirror.name).join(qsTr(", ", "list separator"))
-    readonly property bool draftFailed: dialog.source === "ai" && AiProfileDraft.state === "failed"
-    readonly property bool setupShown: (!AiProfileDraft.ready || dialog.draftFailed) && !dialog.drafted
     readonly property string problem: dialog.failure
 
     signal created(string id, bool editing)
@@ -74,17 +64,8 @@ Dialog {
         const at = dialog.gameChoices.indexOf(app)
         gameSelect.currentIndex = at >= 0 ? at : 0
         orientation.currentIndex = 0
-        serviceSelect.currentIndex = Math.max(0, dialog.services.indexOf(AiAssistant.service))
         nameField.text = dialog.suggestedName()
-        AiProfileDraft.discard()
         dialog.open()
-    }
-
-    function startDraft(app: string) {
-        dialog.start(app)
-        dialog.source = "ai"
-        if (!dialog.nameEdited)
-            nameField.text = dialog.suggestedName()
     }
 
     function choose(index: int) {
@@ -101,7 +82,7 @@ Dialog {
     }
 
     function suggestedName(): string {
-        const base = dialog.current === null || dialog.current.controls === 0 || dialog.source === "ai"
+        const base = dialog.current === null || dialog.current.controls === 0
                      ? qsTr("New profile", "name of a new blank profile") : dialog.current.name
         const taken = ProfileLibrary.entries.map(entry => entry.name)
         if (!taken.includes(base))
@@ -146,53 +127,9 @@ Dialog {
         dialog.finish(made.id, made.applied === true, made.previous ?? "")
     }
 
-    function draft() {
-        dialog.failure = ""
-        if (dialog.setupShown && !AiProfileDraft.configure(dialog.chosenService, addressField.text, keyField.text,
-                                                           modelField.text)) {
-            dialog.failure = qsTr("Fill in the service, the API key and the model.")
-            return
-        }
-        keyField.clear()
-        AiProfileDraft.draft(wish.text, nameField.text, dialog.game, dialog.portrait)
-    }
-
-    function adopt() {
-        dialog.failure = ""
-        const device = dialog.applyAfter ? dialog.target : null
-        const before = device !== null ? (device.profileId ?? "") : ""
-        const id = AiProfileDraft.adopt()
-        if (id === "")
-            return
-        if (device === null) {
-            dialog.finish(id, false, "")
-            return
-        }
-        const previous = ProfileLibrary.applyAfterCreate(device.serial, id)
-        dialog.finish(id, previous === before, previous)
-    }
-
-    function fetchModels() {
-        const values = { "assistant.service": dialog.chosenService }
-        if (addressField.text.trim() !== "")
-            values["assistant." + dialog.chosenService + ".address"] = addressField.text.trim()
-        AppSettings.setValues(values)
-        if (keyField.text.trim() !== "" && AiAssistant.saveKey(keyField.text))
-            keyField.clear()
-        dialog.modelsAsked = true
-        AiAssistant.fetchModels()
-    }
-
     function primaryAction() {
-        if (dialog.source === "template") {
-            if (createButton.enabled)
-                dialog.create()
-        } else if (dialog.source === "ai") {
-            if (dialog.drafted)
-                dialog.adopt()
-            else if (!dialog.drafting && draftProfileButton.enabled)
-                dialog.draft()
-        }
+        if (dialog.source === "template" && createButton.enabled)
+            dialog.create()
     }
 
     title: qsTr("New profile")
@@ -200,40 +137,9 @@ Dialog {
     iconName: "layers"
     tone: "orange"
     implicitWidth: Math.min(Theme.size.newProfileDialog, dialog.room > 0 ? dialog.room : Theme.size.newProfileDialog)
-    onClosed: {
-        dialog.modelsAsked = false
-        modelsMenu.close()
-        if (dialog.drafting)
-            AiProfileDraft.cancel()
-    }
-
-    Connections {
-        target: AiAssistant
-
-        function onModelsChanged() {
-            if (dialog.visible && dialog.modelsAsked && AiAssistant.modelsState !== "running") {
-                dialog.modelsAsked = false
-                if (AiAssistant.models.length > 0)
-                    modelsMenu.open()
-            }
-        }
-    }
 
     footer: Item {
         implicitHeight: buttons.implicitHeight + Theme.size.dialogFootTop + Theme.size.dialogFootBottom
-
-        Button {
-            objectName: "redraft"
-            anchors.left: parent.left
-            anchors.leftMargin: Theme.size.dialogPadding
-            y: Theme.size.dialogFootTop
-            visible: dialog.source === "ai" && dialog.drafted
-            small: true
-            tone: "ghost"
-            iconName: "refresh"
-            text: qsTr("Draft again")
-            onClicked: AiProfileDraft.discard()
-        }
 
         Row {
             id: buttons
@@ -260,33 +166,6 @@ Dialog {
                 text: dialog.target !== null && dialog.applyAfter ? qsTr("Create and edit") : qsTr("Create")
                 enabled: dialog.current !== null && nameField.text.trim() !== ""
                 onClicked: dialog.create()
-            }
-
-            Button {
-                id: draftProfileButton
-
-                objectName: "draftProfile"
-                visible: dialog.source === "ai" && !dialog.drafted
-                small: true
-                tone: dialog.drafting ? "secondary" : "primary"
-                iconName: dialog.drafting ? "" : "sparkles"
-                text: dialog.drafting ? qsTr("Stop") : qsTr("Draft")
-                enabled: dialog.drafting || (wish.text.trim() !== "" && nameField.text.trim() !== "")
-                onClicked: {
-                    if (dialog.drafting)
-                        AiProfileDraft.cancel()
-                    else
-                        dialog.draft()
-                }
-            }
-
-            Button {
-                objectName: "adoptDraft"
-                visible: dialog.source === "ai" && dialog.drafted
-                small: true
-                tone: "primary"
-                text: dialog.target !== null && dialog.applyAfter ? qsTr("Use and edit") : qsTr("Use this draft")
-                onClicked: dialog.adopt()
             }
 
             Button {
@@ -362,18 +241,6 @@ Dialog {
                     text: qsTr("From a template")
                     current: dialog.source === "template" && !dialog.blankChosen
                     onClicked: dialog.chooseKind(false)
-                }
-
-                SourceItem {
-                    objectName: "sourceAi"
-                    iconName: "sparkles"
-                    text: qsTr("Draft with AI")
-                    current: dialog.source === "ai"
-                    onClicked: {
-                        dialog.source = "ai"
-                        if (!dialog.nameEdited)
-                            nameField.text = dialog.suggestedName()
-                    }
                 }
 
                 SourceItem {
@@ -544,265 +411,6 @@ Dialog {
                                + "and stars. Before installing one you will see its keys and the permissions it needs.")
                     color: Theme.colors.textSecondary
                     font: Theme.type.small.font
-                }
-            }
-
-            Column {
-                objectName: "aiDraftSource"
-                visible: dialog.source === "ai"
-                width: dialog.middleWidth
-                spacing: Theme.space.md
-
-                InlineAlert {
-                    objectName: "aiDraftSetupNote"
-                    width: parent.width
-                    visible: !AiProfileDraft.ready && !dialog.drafted && !dialog.draftFailed
-                    tone: "info"
-                    compact: true
-                    iconName: "sparkles"
-                    title: qsTr("Set up an AI model")
-                }
-
-                InlineAlert {
-                    objectName: "aiDraftFailure"
-                    width: parent.width
-                    visible: dialog.draftFailed
-                    tone: "bad"
-                    compact: true
-                    title: qsTr("The draft could not be made")
-                    detail: AiProfileDraft.problem
-                }
-
-                Card {
-                    objectName: "aiDraftSetup"
-                    width: parent.width
-                    visible: dialog.setupShown
-                    padding: Theme.space.md + Theme.space.xxs
-
-                    Grid {
-                        id: setupGrid
-
-                        width: parent.width
-                        columns: 2
-                        columnSpacing: Theme.space.md
-                        rowSpacing: Theme.space.md - Theme.space.xxs
-
-                        Column {
-                            width: (setupGrid.width - setupGrid.columnSpacing) / 2
-                            spacing: Theme.space.xs + Theme.size.stroke
-
-                            FieldLabel {
-                                text: qsTr("Service")
-                            }
-
-                            Select {
-                                id: serviceSelect
-
-                                objectName: "aiDraftService"
-                                width: parent.width
-                                model: dialog.services.map(name => dialog.serviceLabels[name])
-                                Accessible.name: qsTr("Service")
-                                onActivated: index => currentIndex = index
-                            }
-                        }
-
-                        Column {
-                            width: (setupGrid.width - setupGrid.columnSpacing) / 2
-                            spacing: Theme.space.xs + Theme.size.stroke
-
-                            FieldLabel {
-                                text: qsTr("Address")
-                            }
-
-                            TextField {
-                                id: addressField
-
-                                objectName: "aiDraftAddress"
-                                width: parent.width
-                                mono: true
-                                Accessible.name: qsTr("Address")
-                                onAccepted: dialog.primaryAction()
-                            }
-                        }
-
-                        Column {
-                            width: (setupGrid.width - setupGrid.columnSpacing) / 2
-                            spacing: Theme.space.xs + Theme.size.stroke
-
-                            FieldLabel {
-                                text: qsTr("API key")
-                            }
-
-                            TextField {
-                                id: keyField
-
-                                objectName: "aiDraftKey"
-                                width: parent.width
-                                mono: true
-                                echoMode: TextInput.Password
-                                placeholderText: AiAssistant.hasKey && dialog.chosenService === AiAssistant.service
-                                                 ? qsTr("Saved") : ""
-                                Accessible.name: qsTr("API key")
-                                onAccepted: dialog.primaryAction()
-                            }
-                        }
-
-                        Column {
-                            width: (setupGrid.width - setupGrid.columnSpacing) / 2
-                            spacing: Theme.space.xs + Theme.size.stroke
-
-                            FieldLabel {
-                                text: qsTr("Model")
-                            }
-
-                            Row {
-                                width: parent.width
-                                spacing: Theme.space.sm - Theme.space.xxs
-
-                                TextField {
-                                    id: modelField
-
-                                    objectName: "aiDraftModel"
-                                    width: parent.width - fetchButton.width - parent.spacing
-                                    Accessible.name: qsTr("Model")
-                                    onAccepted: dialog.primaryAction()
-
-                                    Menu {
-                                        id: modelsMenu
-
-                                        objectName: "aiDraftModels"
-                                        y: modelField.height + Theme.space.xs
-                                        width: Math.max(modelField.width, implicitWidth)
-
-                                        Instantiator {
-                                            model: AiAssistant.models
-
-                                            delegate: MenuItem {
-                                                id: modelItem
-
-                                                required property string modelData
-
-                                                text: AiAssistant.modelNames[modelItem.modelData] ?? modelItem.modelData
-                                                onTriggered: modelField.text = modelItem.modelData
-                                            }
-
-                                            onObjectAdded: (index, object) => modelsMenu.insertItem(index, object as Item)
-                                            onObjectRemoved: (index, object) => modelsMenu.removeItem(object as Item)
-                                        }
-                                    }
-                                }
-
-                                Button {
-                                    id: fetchButton
-
-                                    objectName: "aiDraftFetch"
-                                    anchors.verticalCenter: parent.verticalCenter
-                                    small: true
-                                    iconName: "refresh"
-                                    text: qsTr("Get")
-                                    enabled: AiAssistant.modelsState !== "running"
-                                    onClicked: dialog.fetchModels()
-                                }
-                            }
-                        }
-                    }
-                }
-
-                Column {
-                    width: parent.width
-                    visible: !dialog.drafted
-                    spacing: Theme.space.sm - Theme.space.xxs
-
-                    FieldLabel {
-                        text: qsTr("Describe the keys")
-                    }
-
-                    FieldFrame {
-                        width: parent.width
-                        height: Math.max(Theme.size.wishField, wish.contentHeight + 2 * Theme.space.sm)
-                        radius: Theme.radius.md
-                        focused: wish.activeFocus
-                        hovered: wishHover.hovered
-
-                        HoverHandler {
-                            id: wishHover
-                        }
-
-                        TapHandler {
-                            onTapped: wish.forceActiveFocus()
-                        }
-
-                        TextEdit {
-                            id: wish
-
-                            objectName: "aiDraftWish"
-                            x: Theme.size.fieldPadding
-                            y: Theme.space.sm
-                            width: parent.width - 2 * x
-                            enabled: !dialog.drafting
-                            textFormat: TextEdit.PlainText
-                            wrapMode: TextEdit.Wrap
-                            selectByMouse: true
-                            color: Theme.colors.textPrimary
-                            selectionColor: Theme.colors.accentLine
-                            selectedTextColor: Theme.colors.textPrimary
-                            font: Theme.type.text13.font
-                            Accessible.name: qsTr("Describe the keys")
-                        }
-
-                        Text {
-                            x: wish.x
-                            y: wish.y
-                            width: wish.width
-                            visible: wish.text === "" && !wish.activeFocus
-                            textFormat: Text.PlainText
-                            text: qsTr("For example: WASD to walk, left click to fire, right click to aim, R to reload, F to pick up")
-                            color: Theme.colors.textTertiary
-                            font: Theme.type.text13.font
-                            wrapMode: Text.Wrap
-                        }
-                    }
-                }
-
-                Row {
-                    visible: dialog.drafting
-                    spacing: Theme.space.sm
-
-                    Spinner {
-                        anchors.verticalCenter: parent.verticalCenter
-                    }
-
-                    Text {
-                        anchors.verticalCenter: parent.verticalCenter
-                        textFormat: Text.PlainText
-                        text: qsTr("Drafting the keys…")
-                        color: Theme.colors.textSecondary
-                        font: Theme.type.small.font
-                    }
-                }
-
-                Column {
-                    objectName: "aiDraftPreview"
-                    visible: dialog.drafted
-                    width: parent.width
-                    spacing: Theme.space.sm
-
-                    Text {
-                        width: parent.width
-                        textFormat: Text.PlainText
-                        text: qsTr("%1 · %n key(s)", "", AiProfileDraft.preview.afterCount ?? 0)
-                              .arg(AiProfileDraft.preview.name ?? "")
-                        color: Theme.colors.textPrimary
-                        font: Theme.type.label.font
-                        elide: Text.ElideRight
-                    }
-
-                    DraftKeysPreview {
-                        width: parent.width
-                        keys: AiProfileDraft.preview.afterKeys ?? []
-                        portrait: dialog.portrait
-                        serial: dialog.target?.serial ?? ""
-                    }
                 }
             }
 

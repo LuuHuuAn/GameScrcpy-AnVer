@@ -14,7 +14,15 @@ T.Popup {
     property PhoneTelemetry telemetry: null
     property var entries: []
     property bool dedupe: true
-    property string draggedKey: ""
+    property string movedKey: ""
+
+    Timer {
+        id: moveFlashTimer
+
+        interval: 700
+        repeat: false
+        onTriggered: popup.movedKey = ""
+    }
 
     readonly property PopupFollower follower: PopupFollower {
         target: popup
@@ -31,21 +39,7 @@ T.Popup {
                                                                T.Overlay.overlay.height - 2 * Theme.space.xxl))
                                            : Theme.size.statsOrderMaxHeight
 
-    signal toggleMetric(string key, bool shown)
-    signal moveMetric(string key, int toIndex)
-    signal resetOrderRequested()
-    signal dedupeToggled(bool enabled)
     signal popOutRequested()
-
-    function labelOf(key: string): string {
-        const found = popup.entries.find(entry => entry.key === key) ?? null
-        return found !== null ? String(found.label) : key
-    }
-
-    function iconOf(key: string): string {
-        const found = popup.entries.find(entry => entry.key === key) ?? null
-        return found !== null ? String(found.icon) : "activity"
-    }
 
     objectName: "statsOrderPopup"
     width: Math.min(Theme.size.statsOrderWidth, popup.roomWidth)
@@ -57,7 +51,7 @@ T.Popup {
     modal: !popup.follower.passesInput
     dim: false
     closePolicy: T.Popup.CloseOnEscape
-    onClosed: popup.draggedKey = ""
+    onClosed: popup.movedKey = ""
 
     enter: Transition {
         ParallelAnimation {
@@ -185,7 +179,7 @@ T.Popup {
             clip: true
             contentWidth: width
             contentHeight: listCol.implicitHeight
-            interactive: contentHeight > height && popup.draggedKey === ""
+            interactive: contentHeight > height
             boundsBehavior: Flickable.StopAtBounds
 
             T.ScrollBar.vertical: ScrollBar {}
@@ -211,64 +205,22 @@ T.Popup {
                         width: listCol.width
                         height: Theme.size.statsOrderRowHeight
                         radius: Theme.radius.sm
-                        color: dropArea.containsDrag ? Theme.colors.accentSubtle
+                        color: popup.movedKey === row.metricKey ? Theme.colors.accentSubtle
                              : rowHover.hovered ? Theme.glass.cardHover
                              : Theme.glass.card
-                        border.width: dropArea.containsDrag ? Theme.size.strokeBold : Theme.size.stroke
-                        border.color: dropArea.containsDrag ? Theme.colors.accentLine : Theme.colors.strokeSubtle
-                        opacity: popup.draggedKey === row.metricKey ? Theme.disabledOpacity : 1
+                        border.width: popup.movedKey === row.metricKey ? Theme.size.strokeBold : Theme.size.stroke
+                        border.color: popup.movedKey === row.metricKey ? Theme.colors.accentLine
+                                    : Theme.colors.strokeSubtle
 
                         HoverHandler {
                             id: rowHover
                         }
 
-                        DropArea {
-                            id: dropArea
-
-                            anchors.fill: parent
-                            keys: ["gs-stats-row"]
-                            onDropped: drop => {
-                                drop.accept()
-                                popup.moveMetric(popup.draggedKey, row.index)
-                            }
-                        }
-
                         RowLayout {
                             anchors.fill: parent
-                            anchors.leftMargin: Theme.space.xs
+                            anchors.leftMargin: Theme.space.sm
                             anchors.rightMargin: Theme.space.xs
                             spacing: Theme.space.xs
-
-                            Item {
-                                id: gripHandle
-
-                                Layout.preferredWidth: Theme.size.buttonTiny
-                                Layout.preferredHeight: Theme.size.buttonTiny
-
-                                Icon {
-                                    anchors.centerIn: parent
-                                    name: "grip"
-                                    size: Theme.size.iconStatus
-                                    color: Theme.colors.textTertiary
-                                }
-
-                                DragHandler {
-                                    target: ghost
-                                    cursorShape: Qt.ClosedHandCursor
-                                    onActiveChanged: {
-                                        if (active) {
-                                            const pos = row.mapToItem(ghost.parent, 0, 0)
-                                            ghost.x = pos.x
-                                            ghost.y = pos.y
-                                            ghost.key = row.metricKey
-                                            popup.draggedKey = row.metricKey
-                                        } else {
-                                            ghost.Drag.drop()
-                                            popup.draggedKey = ""
-                                        }
-                                    }
-                                }
-                            }
 
                             Icon {
                                 name: String(row.modelData.icon ?? "activity")
@@ -300,23 +252,31 @@ T.Popup {
                             Button {
                                 objectName: "statsOrderUpButton"
                                 tiny: true
-                                tone: "ghost"
+                                tone: "secondary"
                                 iconName: "cu"
                                 enabled: row.index > 0
                                 description: qsTr("Move up")
                                 toolTip: qsTr("Move up")
-                                onClicked: popup.moveMetric(row.metricKey, row.index - 1)
+                                onClicked: {
+                                    popup.movedKey = row.metricKey
+                                    moveFlashTimer.restart()
+                                    popup.moveMetric(row.metricKey, row.index - 1)
+                                }
                             }
 
                             Button {
                                 objectName: "statsOrderDownButton"
                                 tiny: true
-                                tone: "ghost"
+                                tone: "secondary"
                                 iconName: "cd"
                                 enabled: row.index < popup.entries.length - 1
                                 description: qsTr("Move down")
                                 toolTip: qsTr("Move down")
-                                onClicked: popup.moveMetric(row.metricKey, row.index + 1)
+                                onClicked: {
+                                    popup.movedKey = row.metricKey
+                                    moveFlashTimer.restart()
+                                    popup.moveMetric(row.metricKey, row.index + 1)
+                                }
                             }
 
                             Switch {
@@ -329,52 +289,6 @@ T.Popup {
                 }
             }
 
-            Rectangle {
-                id: ghost
-
-                property string key: ""
-
-                visible: popup.draggedKey !== ""
-                width: listFlick.width
-                height: Theme.size.statsOrderRowHeight
-                radius: Theme.radius.sm
-                color: Theme.glass.thick
-                border.width: Theme.size.strokeBold
-                border.color: Theme.colors.accent
-                Drag.active: popup.draggedKey !== ""
-                Drag.keys: ["gs-stats-row"]
-                Drag.hotSpot.x: width / 2
-                Drag.hotSpot.y: height / 2
-
-                Shadows {
-                    z: -1
-                    anchors.fill: parent
-                    radius: ghost.radius
-                    specs: Theme.glass.floatShadow
-                }
-
-                RowLayout {
-                    anchors.fill: parent
-                    anchors.leftMargin: Theme.space.sm
-                    anchors.rightMargin: Theme.space.sm
-                    spacing: Theme.space.xs
-
-                    Icon {
-                        name: popup.iconOf(ghost.key)
-                        size: Theme.size.iconStatus
-                        color: Theme.colors.accentText
-                    }
-
-                    Text {
-                        Layout.fillWidth: true
-                        textFormat: Text.PlainText
-                        text: popup.labelOf(ghost.key)
-                        color: Theme.colors.textPrimary
-                        font: Theme.type.smallMedium.font
-                        elide: Text.ElideRight
-                    }
-                }
-            }
         }
 
         Rectangle {

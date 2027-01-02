@@ -36,6 +36,7 @@ QtObject {
     property var linkFacts: ({})
     property int deviceCount: 0
     property bool adbReady: false
+    property bool scanningDevices: false
     property string setupProblem: ""
     property string setupAction: ""
     property string setupDetail: ""

@@ -2221,8 +2221,7 @@ Item {
             {
                 centered: true,
                 title: qsTr("Start building"),
-                text: qsTr("Not sure what a block does? Rest the mouse on it, or ask the AI assistant at the bottom "
-                           + "right. Help can replay this tour.")
+                text: qsTr("Not sure what a block does? Rest the mouse on it to inspect what it needs. Help can replay this tour.")
             }
         ]
         advance: {

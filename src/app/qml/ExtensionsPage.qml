@@ -156,8 +156,6 @@ Item {
             lines.push(qsTr("Exports recordings as: %1").arg(dll.exporters.join(qsTr(", ", "list separator"))))
         if ((dll.frameTaps ?? []).length > 0)
             lines.push(qsTr("Picture readers: %1").arg(dll.frameTaps.join(qsTr(", ", "list separator"))))
-        if ((dll.aiProviders ?? []).length > 0)
-            lines.push(qsTr("AI model services: %1").arg(dll.aiProviders.join(qsTr(", ", "list separator"))))
         if ((dll.visionEngines ?? []).length > 0)
             lines.push(qsTr("Recognition engines: %1").arg(dll.visionEngines.join(qsTr(", ", "list separator"))))
         if (dll.restricted === true)

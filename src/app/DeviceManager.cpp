@@ -130,6 +130,7 @@ constexpr int kStepAside = 32;
 constexpr int kMostSteps = 8;
 constexpr int kRecordingThumbnail = 160;
 constexpr std::chrono::milliseconds kOfflineGrace{3000};
+constexpr std::chrono::milliseconds kDeviceScanDuration{3000};
 constexpr qsizetype kMostTaskHistory = 50;
 constexpr int kKeyWakeup = 224;
 constexpr int kScheduledWakeSeconds = 3;
@@ -595,7 +596,10 @@ DeviceManager::DeviceManager(adb::AdbClient adb, std::filesystem::path adbExecut
     m_sorted.setFilterRegularExpression(QRegularExpression(QStringLiteral("^true$")));
     m_sorted.setDynamicSortFilter(true);
     m_sorted.sort(0);
-    ensureAdb();
+    m_scanTimer.setSingleShot(true); // source-rule-allow R9: startup and manual device scan holds Scanning... for at least 3 s across initial and confirmation adb probes before clearing
+    m_scanTimer.setInterval(kDeviceScanDuration);
+    connect(&m_scanTimer, &QTimer::timeout, this, &DeviceManager::scanWindowExpired);
+    startDeviceScan();
     m_usb = std::make_unique<UsbPhoneWatcher>();
     connect(m_usb.get(), &UsbPhoneWatcher::phonesChanged, this, &DeviceManager::usbChanged);
     m_usb->start();
@@ -664,9 +668,11 @@ DeviceManager::DeviceManager(adb::AdbClient adb, std::filesystem::path adbExecut
 
 DeviceManager::~DeviceManager()
 {
+    m_scanTimer.stop();
     m_gate->close();
     m_wirelessCalls.clear();
     m_starter.retire();
+    m_deviceProbe.retire();
     m_rebootTask.retire();
     m_captureWatcher.reset();
     if (m_recordings != nullptr) {
@@ -3926,7 +3932,72 @@ void DeviceManager::pressKey(const QString& serial, int keycode)
 void DeviceManager::retryAdb()
 {
     if (canRetryAdb() && !m_adbStarting) {
-        ensureAdb();
+        startDeviceScan();
+    }
+}
+
+void DeviceManager::scanDevices()
+{
+    startDeviceScan();
+}
+
+void DeviceManager::startDeviceScan()
+{
+    m_scanningDevices = true;
+    m_scanWindowDone = false;
+    m_scanTimer.start();
+    emit setupChanged();
+    if (!m_adbReady) {
+        if (!m_adbStarting) {
+            ensureAdb();
+        }
+        return;
+    }
+    probeConnectedDevices(false);
+}
+
+void DeviceManager::probeConnectedDevices(bool finishAfter)
+{
+    m_deviceProbe.restart([this, adb = m_adb, finishAfter, gate = m_gate](const std::stop_token& stop) {
+        const auto listed = adb.devices(stop);
+        if (stop.stop_requested()) {
+            return;
+        }
+        adb::TrackerUpdate update;
+        if (listed) {
+            update.serverAvailable = true;
+            update.devices = *listed;
+        } else {
+            update.serverAvailable = false;
+            update.problem = listed.error();
+        }
+        gate->post([this, update = std::move(update), finishAfter] {
+            if (update.serverAvailable) {
+                devicesChanged(update);
+                captureDevicesChanged();
+                for (Row& row : m_rows) {
+                    identify(row);
+                }
+            }
+            if (finishAfter && m_scanningDevices) {
+                m_scanningDevices = false;
+                emit setupChanged();
+            }
+        });
+    });
+}
+
+void DeviceManager::scanWindowExpired()
+{
+    m_scanWindowDone = true;
+    if (!m_scanningDevices) {
+        return;
+    }
+    if (m_adbReady) {
+        probeConnectedDevices(true);
+    } else if (!m_adbStarting) {
+        m_scanningDevices = false;
+        emit setupChanged();
     }
 }
 
@@ -4026,7 +4097,12 @@ void DeviceManager::serverReady(bool ready, const QString& detail)
         for (const QString& address : again) {
             connectWireless(address, true);
         }
+        if (m_scanningDevices) {
+            probeConnectedDevices(m_scanWindowDone);
+        }
     } else {
+        m_scanTimer.stop();
+        m_scanningDevices = false;
         session::SessionFailure failure;
         failure.kind = session::FailureKind::AdbUnavailable;
         failure.detail = detail.toStdString();
@@ -4583,8 +4659,6 @@ void DeviceManager::openMirror(Row& row)
     syncTouchRate(row);
     const settings::Settings effective = m_settings.effective(row.deviceId.toStdString());
     const settings::Display display = effective.display;
-    const bool startFullScreen =
-        row.controller != nullptr && row.controller->showsAppDisplay() && effective.independentDisplay.fullScreen;
     qInfo("mirror window for %s: low-latency mode %s, sharpening %d%%", qUtf8Printable(row.name()),
           display.lowLatency ? "on, presenting without vertical sync" : "off", static_cast<int>(display.sharpness));
     const QString serial = row.serial;
@@ -4787,9 +4861,8 @@ void DeviceManager::openMirror(Row& row)
     if (!row.pictureNotice.isEmpty()) {
         row.mirror->showToast(std::exchange(row.pictureNotice, {}), QStringLiteral("info"));
     }
-    if (startFullScreen) {
-        row.mirror->setFullScreen(true);
-    } else if (!placeInGrid(row)) {
+    if (!placeInGrid(row)) {
+        row.mirror->centerOnScreen();
         row.mirror->show();
         stepAside(*row.mirror);
     }
@@ -4820,6 +4893,7 @@ void DeviceManager::stepAside(MirrorWindow& window) const
     }
     if (corner != window.framePosition()) {
         window.setFramePosition(corner);
+        window.disableAutoCenter();
     }
 }
 

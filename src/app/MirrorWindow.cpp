@@ -21,6 +21,7 @@
 
 #include <QCoreApplication>
 #include <QCursor>
+#include <QGuiApplication>
 #include <QKeyEvent>
 #include <QMetaObject>
 #include <QMouseEvent>
@@ -170,6 +171,7 @@ bool MirrorWindow::nativeEvent(const QByteArray& eventType, void* message, qintp
             m_lastProposal = QRect();
             if (msg->message == WM_ENTERSIZEMOVE) {
                 m_sizing = true;
+                m_autoCenter = false;
                 m_sizeOwner = advance(m_sizeOwner, SizingEvent::Unpin);
             } else {
                 m_sizing = false;
@@ -1326,6 +1328,7 @@ void MirrorWindow::setFullScreen(bool on)
         return;
     }
     if (on) {
+        m_autoCenter = false;
         m_restoreMaximized = windowStates().testFlag(Qt::WindowMaximized);
         m_normalGeometry = (!m_restoreMaximized && m_aspect > 0) ? geometry() : QRect();
         showFullScreen();
@@ -1342,6 +1345,7 @@ void MirrorWindow::setMini(bool on)
         return;
     }
     if (on) {
+        m_autoCenter = false;
         const Qt::WindowStates states = windowStates();
         m_miniStates = states & (Qt::WindowMaximized | Qt::WindowFullScreen);
         m_miniRestore = m_fullScreen && m_normalGeometry.isValid() ? m_normalGeometry
@@ -1690,6 +1694,22 @@ void MirrorWindow::followWindowState()
     }
 }
 
+void MirrorWindow::centerOnScreen()
+{
+    const QScreen* on = screen() != nullptr ? screen() : QGuiApplication::primaryScreen();
+    if (on == nullptr) {
+        return;
+    }
+    create();
+    const QRect area = on->availableGeometry();
+    const QMargins frame = frameMargins();
+    const int fullWidth = width() + frame.left() + frame.right();
+    const int fullHeight = height() + frame.top() + frame.bottom();
+    const int x = area.x() + std::max(0, (area.width() - fullWidth) / 2);
+    const int y = area.y() + std::max(0, (area.height() - fullHeight) / 2);
+    setFramePosition(QPoint(x, y));
+}
+
 void MirrorWindow::fitToPicture()
 {
     const QRectF content = m_video->contentRect();
@@ -1714,8 +1734,12 @@ void MirrorWindow::fitToPicture()
     if (target.isEmpty()) {
         return;
     }
+    const bool firstPicture = m_aspect <= 0;
     m_aspect = aspect;
     resize(target);
+    if (firstPicture && m_autoCenter) {
+        centerOnScreen();
+    }
 }
 
 QSize MirrorWindow::actualPixelWindowSize() const
@@ -1794,6 +1818,9 @@ void MirrorWindow::applyTargetWindowSize(const QSize& pixels)
     m_sizeOwner = advance(m_sizeOwner, SizingEvent::Pin);
     const bool wasSizing = std::exchange(m_sizing, true);
     resize(target);
+    if (m_autoCenter) {
+        centerOnScreen();
+    }
     m_sizing = wasSizing;
     if (m_followWindow) {
         m_sentWindowPixels = windowPixels();

@@ -135,9 +135,7 @@ T.Popup {
                              + "such as its clipboard: only use ones you trust."),
                         qsTr("To the extent the law allows, the authors are not liable for any loss or damage that comes "
                              + "from using it."),
-                        qsTr("GameScrcpy runs on your computer and does not send your data anywhere unless you turn on a "
-                             + "feature that does, such as the AI assistant, which sends what you ask to the service you "
-                             + "set up.")
+                        qsTr("GameScrcpy runs on your computer and does not send your data anywhere unless you choose to share or export it.")
                     ]
 
                     delegate: Text {

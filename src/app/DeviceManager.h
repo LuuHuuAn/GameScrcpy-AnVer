@@ -170,6 +170,7 @@ class DeviceManager : public QAbstractListModel
     Q_PROPERTY(bool adbReady READ adbReady NOTIFY setupChanged FINAL)
     Q_PROPERTY(bool canRetryAdb READ canRetryAdb NOTIFY setupChanged FINAL)
     Q_PROPERTY(bool adbStarting READ adbStarting NOTIFY setupChanged FINAL)
+    Q_PROPERTY(bool scanningDevices READ scanningDevices NOTIFY setupChanged FINAL)
     Q_PROPERTY(QString renderNotice READ renderNotice NOTIFY setupChanged FINAL)
     Q_PROPERTY(QString renderDetail READ renderDetail NOTIFY setupChanged FINAL)
     Q_PROPERTY(int usbCandidates READ usbCandidates NOTIFY setupChanged FINAL)
@@ -260,6 +261,8 @@ public:
     [[nodiscard]] bool adbReady() const { return m_adbReady; }
     [[nodiscard]] bool canRetryAdb() const;
     [[nodiscard]] bool adbStarting() const { return m_adbStarting; }
+    [[nodiscard]] bool scanningDevices() const { return m_scanningDevices; }
+    Q_INVOKABLE void scanDevices();
     [[nodiscard]] QString renderNotice() const { return m_renderNotice; }
     [[nodiscard]] QString renderDetail() const { return m_renderDetail; }
     [[nodiscard]] int usbCandidates() const;
@@ -843,6 +846,9 @@ private:
     void foregroundApp(const QString& serial, const QString& package, bool game);
     void followApp(Row& row);
     void offerStart(Row& row);
+    void startDeviceScan();
+    void probeConnectedDevices(bool finishAfter);
+    void scanWindowExpired();
     void ensureAdb();
     void serverReady(bool ready, const QString& detail);
     void setAdbFailure(std::optional<session::SessionFailure> failure);
@@ -1127,11 +1133,14 @@ private:
     QString m_adbAction;
     bool m_adbReady = false;
     bool m_adbStarting = false;
+    bool m_scanningDevices = false;
+    bool m_scanWindowDone = false;
     QString m_renderNotice;
     QString m_renderDetail;
     int m_usbCandidates = 0;
     QTimer m_statsTimer;
     QTimer m_offlineGrace;
+    QTimer m_scanTimer;
     adb::TrackerUpdate m_lastDevices;
     AutoMirror m_autoMirror;
     std::map<QString, std::array<QString, 3>> m_knownNames;
@@ -1185,6 +1194,7 @@ private:
     std::uint32_t m_lastShot = 0;
     std::shared_ptr<CallbackGate> m_gate = std::make_shared<CallbackGate>(this);
     ThreadSlot m_starter{"starting the adb server"};
+    ThreadSlot m_deviceProbe{"scanning connected devices"};
     ThreadSlot m_rebootTask{"restarting a phone"};
     std::atomic<bool> m_rebooting{false};
     std::unique_ptr<FileTransfers> m_transfers;

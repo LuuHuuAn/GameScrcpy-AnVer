@@ -677,7 +677,13 @@ bool AppSettings::placeWindow(QWindow* window, const QString& which)
                                   : m_file.document().hubWindow;
     const QSize designed = window->size();
     window->create();
-    window->setGeometry(fitWindow(saved, screens, designed, window->minimumSize()));
+    QRect geometry = fitWindow(saved, screens, designed, window->minimumSize());
+    if (which.isEmpty() && !screens.isEmpty()) {
+        const QRect& home = screens.front();
+        geometry.moveTo(home.x() + (home.width() - geometry.width()) / 2,
+                        home.y() + (home.height() - geometry.height()) / 2);
+    }
+    window->setGeometry(geometry);
 
     const auto settle = [settleTimer] { settleTimer->start(); };
     connect(window, &QWindow::xChanged, this, settle);
@@ -692,7 +698,7 @@ bool AppSettings::placeWindow(QWindow* window, const QString& which)
             m_file.flush();
         }
     });
-    return saved.width > 0 && saved.maximized;
+    return which.isEmpty() ? false : (saved.width > 0 && saved.maximized);
 }
 
 settings::DeviceSettings AppSettings::device(const std::string& id) const

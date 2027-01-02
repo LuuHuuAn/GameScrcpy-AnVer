@@ -14,6 +14,7 @@ Item {
     property PhoneTelemetry telemetry: null
     property real maxWidth: 0
     property real maxHeight: 0
+    property bool bottomEdge: false
 
     readonly property bool menuOpen: orderPopup.visible
     readonly property bool dedupe: AppSettings.values["display.statsDedupe"] !== false
@@ -372,7 +373,7 @@ Item {
         }
 
         Tooltip {
-            y: btn.height + Theme.space.sm
+            y: root.bottomEdge ? -height - Theme.space.sm : btn.height + Theme.space.sm
             text: btn.toolTip
             wanted: btn.toolTip !== "" && btn.hovered && !btn.down
         }
@@ -430,7 +431,7 @@ Item {
                  : Theme.glass.onPictureOk
 
             Tooltip {
-                y: parent.height + Theme.space.sm
+                y: root.bottomEdge ? -height - Theme.space.sm : parent.height + Theme.space.sm
                 text: root.telemetry === null || !root.telemetry.online ? qsTr("Offline")
                     : root.telemetry.paused ? qsTr("Paused") : qsTr("Live")
                 detail: root.telemetry !== null && root.telemetry.foregroundApp !== ""
@@ -546,7 +547,7 @@ Item {
                             }
 
                             Tooltip {
-                                y: parent.height + Theme.space.sm
+                                y: root.bottomEdge ? -height - Theme.space.sm : parent.height + Theme.space.sm
                                 text: String(metricItem.modelData.tip ?? "")
                                 wanted: metricHover.hovered
                             }
@@ -589,7 +590,7 @@ Item {
                     id: orderPopup
 
                     x: Math.round(orderButton.width - width)
-                    y: Math.round(orderButton.height + Theme.space.sm)
+                    y: Math.round(root.bottomEdge ? -height - Theme.space.sm : orderButton.height + Theme.space.sm)
                     telemetry: root.telemetry
                     entries: root.popupEntries
                     dedupe: root.dedupe
